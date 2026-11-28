@@ -1,35 +1,52 @@
 /*
   Global theme. shadcn semantic tokens mapped to the portfolio palette:
-  light = soft off-white + deep amber, dark (primary) = warm near-black + signal amber.
+  light = warm paper + deep amber, dark = warm near-black + signal amber. The
+  theme is the "dark" class on <html>, set before first paint by the inline
+  script in layout.tsx (saved choice, else the OS setting). Any element can
+  force the dark palette locally with the "dark" class (the terminal visual).
+  Blog posts: .prose colors and Shiki's dual code themes read the same tokens,
+  so articles switch with the site.
   Fonts: --font-heading (Space Grotesk), --font-sans (Manrope), --font-mono (JetBrains Mono),
-  wired up via next/font variables in layout.tsx.
+  wired up via next/font variables in layout.tsx. Text has three roles: foreground,
+  muted-foreground (secondary) and subtle (meta). Amber is reserved for the primary
+  action and key figures; --positive is the "live" status lamp. --ember and
+  --steel only appear inside visuals (glows, diagrams). Keyframes at the end
+  drive the hero pipeline and its load-in; all
+  of them stop under prefers-reduced-motion.
 */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   --radius: 0.625rem;
-  --background: #f7f5f0;
-  --foreground: #1a1d22;
+  --background: #f6f4ef;
+  --foreground: #16191e;
   --card: #ffffff;
-  --card-foreground: #1a1d22;
+  --card-foreground: #16191e;
   --popover: #ffffff;
-  --popover-foreground: #1a1d22;
-  --primary: #b87a1a;
+  --popover-foreground: #16191e;
+  --primary: #8f5806;
   --primary-foreground: #ffffff;
-  --secondary: #f1eee7;
-  --secondary-foreground: #1a1d22;
-  --muted: #f1eee7;
-  --muted-foreground: #5f6672;
-  --accent: #f1eee7;
-  --accent-foreground: #1a1d22;
+  --secondary: #eeebe4;
+  --secondary-foreground: #16191e;
+  --muted: #eeebe4;
+  --muted-foreground: #4f5561;
+  --subtle: #646a75;
+  --positive: #15803d;
+  --ember: #f07a3a;
+  --steel: #5f9fe0;
+  --band: #efece5;
+  --accent: #eeebe4;
+  --accent-foreground: #16191e;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e2ded5;
-  --input: #e2ded5;
-  --ring: #b87a1a;
+  --border: rgba(22, 25, 30, 0.1);
+  --input: rgba(22, 25, 30, 0.14);
+  --ring: #8f5806;
+  color-scheme: light;
 }
 
 .dark {
@@ -45,12 +62,18 @@
   --secondary-foreground: #ece9e3;
   --muted: #1e232b;
   --muted-foreground: #9aa1ac;
+  --subtle: #858b95;
+  --positive: #4cc38a;
+  --ember: #f07a3a;
+  --steel: #5f9fe0;
+  --band: #151a21;
   --accent: #1e232b;
   --accent-foreground: #ece9e3;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #2a2f37;
-  --input: #2a2f37;
+  --border: rgba(236, 233, 227, 0.08);
+  --input: rgba(236, 233, 227, 0.12);
   --ring: #e9b44c;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -66,6 +89,11 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-positive: var(--positive);
+  --color-ember: var(--ember);
+  --color-steel: var(--steel);
+  --color-band: var(--band);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -82,6 +110,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -95,11 +125,11 @@
     @apply bg-background text-foreground;
   }
   [id] {
-    scroll-margin-top: 86px;
+    scroll-margin-top: 80px;
   }
   ::selection {
-    background: rgba(233, 180, 76, 0.28);
-    color: #fff;
+    background: color-mix(in oklab, var(--primary) 28%, transparent);
+    color: var(--foreground);
   }
   ::-webkit-scrollbar {
     width: 11px;
@@ -109,8 +139,143 @@
     background: var(--background);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: var(--input);
     border-radius: 8px;
     border: 3px solid var(--background);
   }
 }
+
+.dot-grid {
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 75%);
+}
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(233, 180, 76, 0.1), transparent 45%);
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+@keyframes flow-x {
+  0% { background-position: -60% 0; }
+  16%, 100% { background-position: 160% 0; }
+}
+@keyframes flow-y {
+  0% { background-position: 0 -60%; }
+  16%, 100% { background-position: 0 160%; }
+}
+@keyframes node-hit {
+  0% { border-color: rgba(233, 180, 76, 0.9); box-shadow: 0 0 0 1px rgba(233, 180, 76, 0.35), 0 0 28px -4px rgba(233, 180, 76, 0.55); }
+  14%, 100% { border-color: var(--border); box-shadow: none; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.flow-line {
+  background-repeat: no-repeat;
+  background-image: linear-gradient(90deg, transparent, var(--primary), transparent);
+  background-size: 45% 100%;
+  animation: flow-x 4.8s linear infinite;
+}
+.node-pulse {
+  animation: node-hit 4.8s linear infinite;
+}
+.rise {
+  animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 767px) {
+  .flow-line {
+    background-image: linear-gradient(180deg, transparent, var(--primary), transparent);
+    background-size: 100% 45%;
+    animation-name: flow-y;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-line,
+  .node-pulse,
+  .rise {
+    animation: none;
+  }
+  .flow-line {
+    background-image: none;
+  }
+}
+
+.prose {
+  --tw-prose-body: var(--muted-foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--subtle);
+  --tw-prose-bullets: var(--subtle);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--primary);
+  --tw-prose-captions: var(--subtle);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--card);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+code[data-theme*=" "],
+code[data-theme*=" "] span {
+  color: var(--shiki-light);
+}
+.dark code[data-theme*=" "],
+.dark code[data-theme*=" "] span {
+  color: var(--shiki-dark);
+}
+[data-rehype-pretty-code-figure] pre {
+  overflow-x: auto;
+  padding: 1.1rem 0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+}
+[data-rehype-pretty-code-figure] code {
+  display: grid;
+  background: transparent !important;
+  padding: 0 !important;
+}
+[data-rehype-pretty-code-figure] [data-line] {
+  padding: 0 1.25rem;
+  border-left: 2px solid transparent;
+}
+[data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  border-left-color: var(--primary);
+}
+[data-rehype-pretty-code-title] {
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 0.875rem 0.875rem 0 0;
+  background: var(--secondary);
+  padding: 0.5rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+[data-rehype-pretty-code-title] + pre {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
