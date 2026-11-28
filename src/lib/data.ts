@@ -1,14 +1,14 @@
 /*
   All site content in one place. Experience and summary match the LinkedIn
-  profile; projects are real shipped work.
+  profile; projects are real shipped work. Blog posts live in content/blog.
 */
 
 export const site = {
   name: "Labib Kamran",
   role: "DevOps & Full-Stack Engineer",
-  tagline: "I ship AI systems to production.",
+  tagline: "I ship AI systems to production",
   description:
-    "I build the backend and LLM layer of NAB Eye, the AI investigation system Pakistan's National Accountability Bureau uses, and I own cloud infrastructure for a Toronto company, where I cut cloud costs by 50%. Most of my work is Go, Node.js, Kubernetes and Google Cloud, with Next.js on the front end.",
+    "DevOps and full-stack engineer in Islamabad. I build the LLM backend of NAB Eye at NCAI and run production infrastructure on Kubernetes and Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran2003@gmail.com",
   githubUser: "labibkamran",
@@ -21,21 +21,31 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://labibkamran.com").replace(/\/$/, ""),
 };
 
+/** RSS <link rel="alternate">, repeated wherever a page sets its own alternates. */
+export const rssFeed = {
+  "application/rss+xml": [{ url: "/rss.xml", title: "Labib Kamran's blog" }],
+};
+
 export type CaseStudy = {
+  id: "nab-eye" | "code-mode" | "cashpilot" | "tadabbur" | "mcpwarden" | "tutoring";
   kicker: string;
   title: string;
+  short: string;
   summary: string;
   stack: string[];
   overview: string;
   built: string[];
   outcomes: string[];
   link?: { href: string; label: string };
+  status?: { label: string; tone: "live" | "building" };
 };
 
 export const caseStudies: CaseStudy[] = [
   {
+    id: "nab-eye",
     kicker: "Sovereign AI · GovTech",
     title: "NAB Eye: AI investigation system",
+    short: "The AI investigation system Pakistan's National Accountability Bureau uses. It runs on local GPUs inside the bureau's network, so case files never go to an outside AI service.",
     summary:
       "An AI system that Pakistan's National Accountability Bureau now uses to work through investigation cases. It runs entirely inside the bureau's own network.",
     stack: ["LLMs on local GPUs", "Async AI services", "Role-based access", "Release pipeline"],
@@ -54,10 +64,13 @@ export const caseStudies: CaseStudy[] = [
       href: "https://www.dawn.com/news/2010341",
       label: "Read the Dawn coverage",
     },
+    status: { label: "In production", tone: "live" },
   },
   {
+    id: "code-mode",
     kicker: "AI infrastructure · MCP",
     title: "Code Mode MCP server: 83% fewer tokens",
+    short: "A remote MCP server for a 121-operation admin API. Code Mode replaced 121 tool definitions with 2 and cut each request from 7,775 tokens to 1,322.",
     summary:
       "A remote MCP server that connects Claude to a 121-operation admin API. Code Mode cut the tool definitions from 7,775 tokens to 1,322.",
     stack: ["MCP", "Code Mode", "QuickJS + WebAssembly", "Google Cloud Run", "OAuth 2.1"],
@@ -74,8 +87,10 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
+    id: "cashpilot",
     kicker: "Mobile · Fintech",
     title: "CashPilot: expense and bill-splitting app",
+    short: "Personal expenses, group bill-splitting and ledger export for Android. I built it and shipped it to Google Play end to end.",
     summary:
       "An Android app for tracking personal spending and splitting shared bills, built and shipped to Google Play end to end.",
     stack: ["Android", "Shared real-time ledger", "Google Play release"],
@@ -94,10 +109,13 @@ export const caseStudies: CaseStudy[] = [
       href: "https://play.google.com/store/apps/details?id=com.codexon.cashpilot",
       label: "View on Google Play",
     },
+    status: { label: "Live on Google Play", tone: "live" },
   },
   {
+    id: "tadabbur",
     kicker: "Mobile · Open source",
     title: "Tadabbur: Qur'an chat and reading app",
+    short: "Ask in plain language and get pointed to the verses themselves. Works offline.",
     summary:
       "An Android app where you ask a question in plain language and get pointed to the verses themselves. Everything except Ask works offline.",
     stack: ["Expo + React Native", "TypeScript", "Next.js BFF", "Supabase"],
@@ -118,8 +136,10 @@ export const caseStudies: CaseStudy[] = [
     },
   },
   {
-    kicker: "DevSecOps · Go · In progress",
+    id: "mcpwarden",
+    kicker: "DevSecOps · Go",
     title: "mcpwarden: security scanner for MCP servers",
+    short: "An offline security scanner for MCP servers, written in Go. It will check auth conformance and flag risky STDIO configs. The foundation is merged; scanning is next.",
     summary:
       "An offline security scanner for MCP servers, written in Go. I'm building it in public.",
     stack: ["Go", "SARIF", "CI gating"],
@@ -136,10 +156,13 @@ export const caseStudies: CaseStudy[] = [
       href: "https://github.com/labibkamran/mcpwarden",
       label: "Follow it on GitHub",
     },
+    status: { label: "Building in public", tone: "building" },
   },
   {
+    id: "tutoring",
     kicker: "AI · EdTech",
     title: "Intelligent Tutoring Platform",
+    short: "Turns recorded tutoring sessions into topics, quizzes, progress reports and summaries.",
     summary:
       "An AI pipeline that turns recorded tutoring sessions into topics, quizzes, progress reports and summaries.",
     stack: ["LangChain", "Groq LLM", "AI pipeline"],
@@ -158,50 +181,22 @@ export const caseStudies: CaseStudy[] = [
 ];
 
 export const skillGroups = [
-  {
-    area: "Languages",
-    items: ["Go", "TypeScript", "JavaScript", "Python", "SQL", "Java"],
-  },
-  {
-    area: "Cloud & DevOps",
-    items: ["Google Cloud", "AWS", "Cloudflare", "Docker", "Kubernetes", "CI/CD", "Nginx"],
-  },
-  {
-    area: "Backend",
-    items: ["Node.js", "Express", "Django", "REST", "GraphQL", "Supabase"],
-  },
-  {
-    area: "AI systems",
-    items: ["LLM integration", "MCP servers", "LangChain", "Async AI services"],
-  },
-  {
-    area: "Frontend & mobile",
-    items: ["React", "Next.js", "React Native", "Tailwind CSS"],
-  },
-  {
-    area: "Data",
-    items: ["PostgreSQL", "MongoDB", "MySQL", "Firebase"],
-  },
+  { area: "Infrastructure", items: ["Kubernetes", "Docker", "Google Cloud", "AWS", "Cloudflare", "CI/CD"] },
+  { area: "Backend", items: ["Go", "Node.js", "TypeScript", "Python", "Django", "REST", "GraphQL"] },
+  { area: "Data", items: ["SQL", "MySQL", "Supabase", "Firebase"] },
+  { area: "AI", items: ["LLM integration", "MCP servers", "LangChain"] },
+  { area: "Frontend and mobile", items: ["Next.js", "React", "React Native"] },
 ];
 
 export type Experience = {
   period: string;
+  note?: string;
   role: string;
   org: string;
   points: string[];
 };
 
 export const experience: Experience[] = [
-  {
-    period: "Oct 2025 - Now",
-    role: "Senior Software Engineer",
-    org: "PlutoSec · Toronto (remote)",
-    points: [
-      "Own cloud infrastructure and full-stack development for the internal management systems that run day-to-day operations.",
-      "Reduced cloud infrastructure costs by 50% through better resource management and smarter architecture decisions.",
-      "Lead features end to end, from backend services and APIs in Node.js through to the React frontend.",
-    ],
-  },
   {
     period: "Feb 2026 - Now",
     role: "Software Engineer",
@@ -212,11 +207,21 @@ export const experience: Experience[] = [
     ],
   },
   {
+    period: "Oct 2025 - Now",
+    note: "Part-time, remote",
+    role: "Senior Software Engineer",
+    org: "PlutoSec · Toronto (remote)",
+    points: [
+      "Own cloud infrastructure and full-stack development for internal systems. Cut cloud costs by 50%.",
+      "Lead features end to end, from backend services and APIs in Node.js through to the React frontend.",
+    ],
+  },
+  {
     period: "Jul 2025 - Now",
     role: "Freelance Full-Stack & Cloud Engineer",
     org: "Upwork · worldwide",
     points: [
-      "100% job success rate with consistent 5-star feedback across international projects.",
+      "100% Job Success Score with 5-star feedback across international projects.",
       "Scope rough requirements into reliable, production-ready systems delivered on time.",
     ],
   },
@@ -225,7 +230,7 @@ export const experience: Experience[] = [
     role: "Full-Stack & DevOps Engineer",
     org: "Codexon Solutions · Islamabad",
     points: [
-      "Built full-stack web applications for client projects, covering APIs, frontends, and third-party integrations.",
+      "Built full-stack web apps for client projects, from APIs and frontends to deployment.",
       "Improved deployment workflows with CI/CD and cloud best practices, making releases faster and more stable.",
     ],
   },
@@ -234,7 +239,7 @@ export const experience: Experience[] = [
     role: "Full-Stack Engineer",
     org: "Veron Solutions · Islamabad",
     points: [
-      "Built backend APIs and services focused on performance and clean architecture.",
+      "Built backend APIs and the frontends on top of them, and handled deployment.",
       "Designed and optimized database schemas and server-side logic for production use.",
     ],
   },
@@ -243,7 +248,7 @@ export const experience: Experience[] = [
     role: "Software Engineer (Computer Vision)",
     org: "Machine Vision & Intelligent Systems Lab · NUST",
     points: [
-      "Contributed to applied computer vision and machine learning projects in a research environment.",
+      "Worked on applied computer vision and machine learning projects in a research lab.",
       "Built and tested prototypes and supported development of ML-driven features.",
     ],
   },
@@ -252,7 +257,7 @@ export const experience: Experience[] = [
     role: "BS Computer Science",
     org: "National University of Sciences and Technology (NUST) · Islamabad",
     points: [
-      "Data structures, algorithms, OOP, database systems, and computer networks, alongside coding competitions and hackathons.",
+      "Final year. Algorithms, databases and networks, plus coding competitions and hackathons.",
     ],
   },
 ];
