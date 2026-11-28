@@ -1,0 +1,71 @@
+/*
+  Plain-text profile of the site for AI assistants (llmstxt.org), shared by
+  /llms.txt (summary with post links) and /llms-full.txt (the same summary
+  followed by every post in full). Built from the same data as the pages, so
+  it never drifts.
+*/
+import { site, caseStudies, experience } from "@/lib/data";
+import { getAllPosts, getPostMarkdown } from "@/lib/posts";
+
+export async function llmsSummary() {
+  const posts = await getAllPosts();
+  const work = caseStudies
+    .map((c) =>
+      [
+        `### ${c.title}`,
+        c.overview,
+        `Stack: ${c.stack.join(", ")}`,
+        ...c.built.map((b) => `- Built: ${b}`),
+        ...c.outcomes.map((o) => `- Outcome: ${o}`),
+        ...(c.link ? [`- Link: ${c.link.href.startsWith("/") ? site.url + c.link.href : c.link.href}`] : []),
+      ].join("\n")
+    )
+    .join("\n\n");
+  const roles = experience
+    .filter((e) => !e.role.startsWith("BS "))
+    .map((e) => `- ${e.role}, ${e.org} (${e.period})`)
+    .join("\n");
+  const blog = posts.length
+    ? posts.map((p) => `- [${p.title}](${site.url}/blog/${p.slug}): ${p.description}`).join("\n")
+    : "- No posts yet.";
+
+  const body = `# ${site.name}
+
+> ${site.name} is a ${site.role} based in ${site.location}. He builds the backend and LLM layer of NAB Eye at NCAI, the AI investigation system Pakistan's National Accountability Bureau runs inside its own network. He also owns cloud infrastructure part-time at PlutoSec (Toronto, remote), where he cut cloud costs by 50%, takes freelance work for international clients (100% Job Success on Upwork), and is building mcpwarden, an MCP security scanner in Go.
+
+## Key facts
+- Current roles: Software Engineer at the National Center of Artificial Intelligence (NCAI), Pakistan, building NAB Eye; Senior Software Engineer at PlutoSec (Toronto, part-time, remote); freelance on Upwork.
+- Education: BS Computer Science, National University of Sciences and Technology (NUST), 2023 to 2027.
+- Shipping production software since 2024. Works remotely from Islamabad (UTC+5).
+- Open to remote DevOps, backend and AI infrastructure work: ${site.email}
+
+## Work
+${work}
+
+## Experience
+${roles}
+
+## Blog
+${blog}
+
+## Profiles
+- [Website](${site.url})
+- [LinkedIn](${site.linkedin})
+- [GitHub](${site.github})
+- [X](${site.x})
+- [RSS feed](${site.url}/rss.xml)
+- [Full text of every post](${site.url}/llms-full.txt)
+`;
+  return body;
+}
+
+export async function llmsFull() {
+  const posts = await getAllPosts();
+  const full = await Promise.all(
+    posts.map(async (p) => {
+      const md = (await getPostMarkdown(p.slug)).replace(/\]\(\//g, `](${site.url}/`);
+      return `## ${p.title}\n\nURL: ${site.url}/blog/${p.slug}\nPublished: ${p.date}${p.updated ? `, updated ${p.updated}` : ""}\nAuthor: ${site.name}\nTags: ${p.tags.join(", ")}\n\n${md.trim()}`;
+    })
+  );
+  return `${await llmsSummary()}\n# Posts in full\n\n${full.join("\n\n---\n\n") || "No posts yet."}\n`;
+}
