@@ -1,54 +1,54 @@
 /*
-  Sticky glass navigation bar with anchor links and the résumé CTA.
+  Sticky header in three zones: identity on the left (mark, name and role, so
+  the first glance says who this is), the section links in a pill in the
+  middle, and actions on the right (theme toggle, résumé). Below md the links
+  move into MobileMenu; the theme toggle stays in the bar.
 */
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { MobileMenu } from "@/components/mobile-menu";
+import { NavLinks, type NavLink } from "@/components/nav-links";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/data";
 
-const links = [
+export const navLinks: NavLink[] = [
+  { href: "/#about", label: "About" },
   { href: "/#case-studies", label: "Work" },
   { href: "/#experience", label: "Experience" },
+  { href: "/blog", label: "Blog" },
   { href: "/#contact", label: "Contact" },
 ];
 
 export function SiteNav() {
   return (
-    <nav id="top" className="sticky top-0 z-50 border-b border-white/[0.06] bg-background/60 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-6 py-3 sm:px-8">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="grid size-[34px] place-items-center rounded-[10px] border border-white/10 bg-white/5 font-heading text-sm font-semibold text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+    <header id="top" className="sticky top-0 z-50 border-b border-border bg-background/75 backdrop-blur-xl backdrop-saturate-150">
+      <nav aria-label="Main" className="relative mx-auto grid h-16 max-w-[1120px] grid-cols-[1fr_auto] items-center gap-4 px-6 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" className="flex items-center gap-3 justify-self-start rounded-[10px]">
+          <span className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-primary to-ember font-heading text-[13px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
             LK
           </span>
-          <span className="font-heading text-[15px] font-semibold tracking-[0.01em] text-foreground">
-            {site.name}
+          <span className="flex flex-col leading-tight">
+            <span className="font-heading text-[15px] font-medium text-foreground">{site.name}</span>
+            <span className="hidden text-xs text-subtle sm:block lg:hidden xl:block">DevOps & full-stack engineer</span>
           </span>
         </Link>
-        <div className="flex items-center gap-1">
-          <div className="hidden items-center gap-1 md:flex">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="rounded-[9px] px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </div>
+        <NavLinks links={navLinks} />
+        <div className="flex items-center gap-2 justify-self-end">
+          <ThemeToggle />
           <a
             href={site.resume}
             target="_blank"
             rel="noopener"
-            className={cn(
-              buttonVariants(),
-              "ml-2 h-auto rounded-[10px] border-primary/50 px-4 py-2.5 font-heading text-sm font-semibold"
-            )}
+            className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "hidden rounded-full px-4 sm:inline-flex")}
           >
-            Résumé →
+            Résumé
+            <ArrowUpRight strokeWidth={1.5} className="text-subtle" />
           </a>
+          <MobileMenu links={navLinks} resume={site.resume} />
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }
