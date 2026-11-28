@@ -1,12 +1,13 @@
 /*
   Root layout: self-hosted fonts, site-wide SEO metadata, WebSite + Person
-  JSON-LD on every page, and the dark theme the design is built around
-  (light tokens exist in globals.css for a future toggle).
+  JSON-LD on every page, and theme setup. The server renders dark; the
+  inline head script swaps to the saved theme (or the OS setting) before the
+  first paint, which is why <html> has suppressHydrationWarning.
 */
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { site } from "@/lib/data";
+import { site, rssFeed } from "@/lib/data";
 import { JsonLd, person, websiteId } from "@/lib/json-ld";
 
 const spaceGrotesk = Space_Grotesk({
@@ -24,13 +25,13 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const description =
-  "DevOps and full-stack engineer in Islamabad. I build the backend and LLM layer of NAB Eye, MCP servers, and cloud systems in Go, Kubernetes and Google Cloud.";
+const description = site.description;
+const title = `${site.name} — ${site.role}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} · ${site.role}`,
+    default: title,
     template: `%s · ${site.name}`,
   },
   description,
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     "Islamabad",
   ],
   openGraph: {
-    title: `${site.name} · ${site.role}`,
+    title,
     description,
     url: "/",
     siteName: site.name,
@@ -59,15 +60,25 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} · ${site.role}`,
+    title,
     description,
   },
+  alternates: { types: rssFeed },
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
 };
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0f1216" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
+  ],
+};
+
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -77,8 +88,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`dark ${spaceGrotesk.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen">
         <JsonLd
           data={{
