@@ -1,0 +1,138 @@
+---
+title: "Code Mode MCP on Cloud Run: 83% Fewer Tool Tokens"
+description: "I cut MCP tool-definition tokens 83% on a 121-operation API with Code Mode, and ran the sandbox on Google Cloud Run instead of Cloudflare Workers."
+date: 2026-12-01
+category: AI infrastructure
+tags: [mcp, model-context-protocol, code-mode, cloud-run, claude, ai-agents, webassembly, llm-token-optimization]
+cover: /blog/code-mode-mcp-cloud-run/cover.webp
+coverAlt: "121 MCP tool definitions collapsing into two Code Mode tools, search and execute"
+---
+
+An internal admin API I work on would have cost Claude 7,775 tokens on every request, before it read a word from the user. I rebuilt its MCP (Model Context Protocol) server with Code Mode and that dropped to 1,322 tokens, 83% fewer. The catch: Cloudflare's reference sandbox runs on Workers, and our server runs on Google Cloud Run. So I had to make Code Mode MCP work without Cloudflare Workers.
+
+This post covers both halves: how I measured the token cost, and how the sandbox runs on Cloud Run.
+
+| Metric | Classic MCP | Code Mode |
+| --- | --- | --- |
+| Tools Claude sees | 121 (one per operation) | 2 (`search`, `execute`) |
+| Tool-definition tokens, admin role | 7,775 | 1,322 |
+| Tokens for a 62-operation role | 4,482 | 1,322 |
+| Where generated code runs | n/a | QuickJS + WebAssembly on Cloud Run |
+
+## Why one MCP tool per API operation gets expensive
+
+The usual way to put an API behind MCP is to give every operation its own tool: listing users is one tool, updating a user is another. For a small API that's fine.
+
+Ours has 121 operations. Every tool carries a name, a description and a JSON schema for its inputs, and the model receives all of them before each turn. So a user asks "how many accounts signed up this week?" and Claude first reads 7,775 tokens of tool definitions it mostly won't use.
+
+Anthropic's engineering team described the same two costs in their post on [code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp): tool definitions load into context upfront, and every intermediate result passes back through the model. Their worked example went from about 150,000 tokens to about 2,000. My API is far smaller, but the problem has the same shape, and it grows with every operation the backend team adds.
+
+## What is Code Mode for MCP?
+
+Code Mode replaces a long list of MCP tools with two. `search` lets the model write JavaScript that queries the API's OpenAPI spec to find the right endpoint, and `execute` lets it write JavaScript that calls those endpoints. The spec stays on the server, so the model only pays for two tool definitions.
+
+Cloudflare introduced it in [Code Mode: give agents an entire API in 1,000 tokens](https://blog.cloudflare.com/code-mode-mcp/) in February 2026. Their own API has more than 2,500 endpoints, which they put at about 1.17 million tokens as classic tools. With Code Mode it's about 1,000.
+
+The library they published, `@cloudflare/codemode`, has an `openApiMcpServer` helper. You give it your OpenAPI document, a sandbox to run code in, and a `request` callback. When the model's code calls the API, that callback runs on your server, not inside the sandbox. That detail ends up mattering a lot (more on it below).
+
+## How many tokens do MCP tool definitions use?
+
+It depends on who's asking. Users of this API don't all see the same operations: each person signs in with their own account and gets a spec filtered to their role. So I measured three roles, building both tool lists from the real role-filtered OpenAPI specs our backend generates.
+
+| Role | Operations | Classic MCP tokens | Code Mode tokens | Saved |
+| --- | --- | --- | --- | --- |
+| Admin | 121 | 7,775 | 1,322 | 83.0% |
+| Manager | 91 | 6,195 | 1,322 | 78.7% |
+| SEO | 62 | 4,482 | 1,322 | 70.5% |
+
+<Figure
+  src="/blog/code-mode-mcp-cloud-run/chart.webp"
+  alt="Bar chart: classic MCP costs 7,775, 6,195 and 4,482 tokens for the admin, manager and SEO roles; Code Mode costs 1,322 for each"
+  width="1200"
+  height="600"
+  caption="The Code Mode cost is the same for every role. The classic cost grows with every operation a role can reach."
+/>
+
+The Code Mode column doesn't move. Whether you can reach 62 operations or 121, the model sees the same two tool definitions, so adding an operation to the backend no longer makes every conversation more expensive.
+
+The classic numbers are also conservative. A lot of our request bodies use loose schemas, basically "an object". Fully typed, each classic tool would carry a longer schema and the gap would get wider.
+
+### Measure your own MCP tool cost
+
+I counted with OpenAI's `o200k_base` tokenizer. It isn't Claude's tokenizer, so treat the absolute numbers as estimates. The comparison still holds, because both sides are counted the same way.
+
+```python title="count_tools.py"
+import json
+import tiktoken
+
+enc = tiktoken.get_encoding("o200k_base")
+
+def tokens(tools: list[dict]) -> int:
+    # Count what the model sees per tool: name, description and input schema.
+    return sum(len(enc.encode(json.dumps(t))) for t in tools)
+
+classic = json.load(open("classic_tools.json"))["tools"]   # one tool per operation
+codemode = json.load(open("codemode_tools.json"))["tools"] # search + execute
+
+print(f"classic: {tokens(classic):,}  code mode: {tokens(codemode):,}")
+```
+
+Save the `tools/list` response from each server into those two files and you'll have your own version of the table in a minute.
+
+## Running Code Mode MCP without Cloudflare Workers
+
+Code Mode works because the model writes code and something runs it. In Cloudflare's library, that something is a Dynamic Worker: a V8 isolate on Workers with no file system, no environment variables and outbound requests switched off by default. It's a good sandbox, but it's tied to Cloudflare's platform, and our server runs on Google Cloud Run.
+
+So I wrote our own sandbox. It runs the model's JavaScript in QuickJS, a small JavaScript engine, compiled to WebAssembly and hosted inside the Cloud Run service. It follows two hard rules.
+
+1. No network access. Code in the sandbox can't open a socket or call `fetch`. The only way out is the `request` function the server hands it.
+2. No secrets inside. No API keys, no user tokens, no environment variables. The sandbox couldn't leak a credential even if the model wrote code that tried to.
+
+<Figure
+  src="/blog/code-mode-mcp-cloud-run/diagram.webp"
+  alt="How a Code Mode call runs: Claude's code executes in a sandbox with no network, and a callback on the server makes the real API request with the signed-in user's credentials"
+  width="1200"
+  height="560"
+  caption="The sandbox never talks to the API directly. Every request goes back through the server."
+/>
+
+Those two rules work because of the callback design. When the model's code calls the API, it looks roughly like this (illustrative, not our real endpoints):
+
+```js
+// What Claude might write in `execute`
+const res = await codemode.request({
+  method: "GET",
+  path: "/accounts",
+  query: { created_after: "2026-11-30", limit: 100 },
+});
+return res.items.filter((a) => a.status === "active").length;
+```
+
+`codemode.request` doesn't make an HTTP call from inside the sandbox. It hands the method, path and query back to the server, which attaches the signed-in user's credentials and makes the real request. Cloudflare's docs recommend this split, and they also suggest validating the path and enforcing authorization in that callback before anything with side effects runs.
+
+There's a side benefit for token cost too. In that snippet the model gets back one number, not 100 account records. Filtering happens in the sandbox, so the raw data never passes through Claude's context.
+
+## Why the token cost stays flat for every role
+
+Each user signs in with OAuth 2.1 and PKCE, using their own account. The server then builds a spec that only contains what their role allows, filtered by role and by country. An SEO user's `search` finds 62 operations. An admin's finds 121.
+
+With classic MCP, that filtering would have changed the tool list per user, so the cost would differ by role (4,482 versus 7,775 tokens). With Code Mode the filtering happens inside the spec the sandbox can see, and the two tool definitions never change. Everyone costs 1,322 tokens.
+
+It also keeps permissions honest. The model can only discover operations in the user's spec, and every real request goes out with that user's own credentials, so the backend's permissions still apply.
+
+## When Code Mode isn't worth it
+
+Code Mode is still young. Cloudflare's docs call it experimental and warn about breaking changes, and they cap the final response at roughly 6,000 estimated tokens. Pin your version.
+
+You also now own a sandbox. Anthropic's post is clear that running model-written code needs proper sandboxing, resource limits and monitoring, which is real operational work that direct tool calls don't need. For us the trade was easy, because 121 tools on every request was the bigger problem. For an API with eight operations I'd keep classic tools and skip all of this. If your problem is many small MCP servers rather than one big API, compressing tool descriptions, as Atlassian does with [mcp-compressor](https://www.atlassian.com/blog/developer/mcp-compression-preventing-tool-bloat-in-ai-agents), may be the lighter fix.
+
+Search quality depends on your spec, too. The model finds endpoints by reading the OpenAPI document, so vague operation names and missing descriptions cost you in wrong calls instead of tokens. That's one more reason to tighten the loose schemas.
+
+## Sources
+
+- Cloudflare, [Code Mode: give agents an entire API in 1,000 tokens](https://blog.cloudflare.com/code-mode-mcp/) (Feb 2026)
+- Cloudflare docs, [Build a Code Mode MCP server](https://developers.cloudflare.com/agents/model-context-protocol/codemode/)
+- Anthropic Engineering, [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp) (Nov 2025)
+- Atlassian, [MCP compression: preventing tool bloat in AI agents](https://www.atlassian.com/blog/developer/mcp-compression-preventing-tool-bloat-in-ai-agents)
+
+I'm building more MCP tooling in the open, including [mcpwarden](https://github.com/labibkamran/mcpwarden), a security scanner for MCP servers written in Go. If you've measured your own tool-definition cost, I'd like to compare numbers: find me on [LinkedIn](https://www.linkedin.com/in/labibkamran/) or see the rest of [my work](/#case-studies).
