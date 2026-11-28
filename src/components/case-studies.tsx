@@ -1,11 +1,14 @@
 "use client";
 
 /*
-  Case studies: glass cards that open a detail dialog — an end-to-end journey
-  through overview, what was built, and key achievements.
+  Case studies as a bento grid. NAB Eye spans two columns, the tutoring
+  platform spans the full row with its visual beside the text. Each card shows
+  its picture from work-visuals.tsx and one line of text; a cursor-follow
+  spotlight answers hover. The whole card opens the detail dialog (overview,
+  what was built, outcomes, link).
 */
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import type { PointerEvent } from "react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -13,21 +16,31 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { SectionHeading } from "@/components/section-heading";
+import { LayoutGrid } from "lucide-react";
+import { Section, SectionHeading } from "@/components/section-heading";
+import { StatusLamp } from "@/components/status-lamp";
+import { workVisuals } from "@/components/work-visuals";
+import { cn } from "@/lib/utils";
 import { caseStudies, type CaseStudy } from "@/lib/data";
 
-function JourneyBlock({ label, items }: { label: string; items: string[] }) {
+const span: Partial<Record<CaseStudy["id"], string>> = {
+  "nab-eye": "md:col-span-2",
+  tutoring: "md:col-span-2 lg:col-span-3 lg:flex-row",
+};
+
+function track(e: PointerEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+}
+
+function DetailList({ label, items }: { label: string; items: string[] }) {
   return (
     <div>
-      <h4 className="mb-3 font-mono text-xs font-semibold tracking-[0.16em] uppercase text-primary">
-        {label}
-      </h4>
-      <ul className="flex flex-col gap-2.5">
+      <h3 className="mb-3 text-sm font-medium text-foreground">{label}</h3>
+      <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] leading-relaxed text-muted-foreground marker:text-primary/60">
         {items.map((item) => (
-          <li key={item} className="relative pl-5 text-[15px] leading-relaxed text-foreground/85">
-            <span className="absolute top-0 left-0 text-primary">→</span>
-            {item}
-          </li>
+          <li key={item}>{item}</li>
         ))}
       </ul>
     </div>
@@ -35,70 +48,67 @@ function JourneyBlock({ label, items }: { label: string; items: string[] }) {
 }
 
 function CaseStudyCard({ cs }: { cs: CaseStudy }) {
+  const Visual = workVisuals[cs.id];
+  const wide = cs.id === "tutoring";
   return (
     <Dialog>
-      <Card className="gap-0 rounded-[20px] border-white/10 bg-white/[0.045] p-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_60px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-all hover:-translate-y-1 hover:border-primary/30">
-        <div className="flex flex-1 flex-col gap-3.5 p-6 pb-7">
-          <span className="font-mono text-[11.5px] font-semibold tracking-[0.12em] uppercase text-muted-foreground">
-            {cs.kicker}
-          </span>
-          <h3 className="font-heading text-[22px] leading-[1.2] font-semibold tracking-[-0.01em] text-foreground">
-            {cs.title}
-          </h3>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
-            {cs.summary}
-          </p>
-          <div className="mt-0.5 flex flex-wrap gap-[7px]">
-            {cs.stack.map((t) => (
-              <Badge
-                key={t}
-                variant="outline"
-                className="rounded-full border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground"
-              >
-                {t}
-              </Badge>
-            ))}
+      <article
+        onPointerMove={track}
+        className={cn(
+          "spotlight group relative flex flex-col gap-2 rounded-[20px] border border-border bg-card p-2 transition-colors hover:border-primary/30",
+          span[cs.id]
+        )}
+      >
+        <div className={cn(wide && "lg:order-last lg:flex-[1.6]")}>
+          <Visual />
+        </div>
+        <div className={cn("relative flex flex-1 flex-col px-4 pt-3 pb-4", wide && "lg:justify-center lg:px-6")}>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span className="text-[13px] text-subtle">{cs.kicker}</span>
+            {cs.status && <StatusLamp tone={cs.status.tone} label={cs.status.label} />}
           </div>
-          <div className="mt-auto flex items-center justify-end border-t border-white/[0.06] pt-4">
-            <DialogTrigger className="cursor-pointer font-heading text-[13.5px] font-semibold text-foreground transition-colors hover:text-primary">
-              Read case study →
+          <div className="mt-2 flex items-start justify-between gap-4">
+            <h3 className="font-heading text-xl leading-[1.25] font-medium tracking-[-0.01em] text-foreground">{cs.title}</h3>
+            <DialogTrigger
+              aria-label={`Open the ${cs.title} case study`}
+              className="grid size-8 flex-none place-items-center rounded-full border border-border text-muted-foreground transition-colors after:absolute after:inset-0 after:rounded-[20px] group-hover:border-primary/40 group-hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+            >
+              <Plus className="size-4" strokeWidth={1.5} />
             </DialogTrigger>
           </div>
+          <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">{cs.short}</p>
         </div>
-      </Card>
-      <DialogContent className="max-h-[85vh] max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-3xl border-white/10 bg-card p-8 ring-white/10 sm:max-w-2xl sm:p-10">
-        <span className="mb-4 block font-mono text-xs font-semibold tracking-[0.2em] uppercase text-primary">
-          Case study · {cs.kicker}
-        </span>
-        <DialogTitle className="font-heading text-[clamp(24px,3.5vw,32px)] leading-[1.15] font-semibold tracking-[-0.015em] text-foreground">
+      </article>
+      <DialogContent className="max-h-[85vh] max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[24px] border border-border bg-card p-8 ring-0 sm:max-w-2xl sm:p-10">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-[13px] text-subtle">{cs.kicker}</span>
+          {cs.status && <StatusLamp tone={cs.status.tone} label={cs.status.label} />}
+        </div>
+        <DialogTitle className="mt-3 font-heading text-[clamp(24px,3.5vw,32px)] leading-[1.15] font-medium tracking-[-0.015em] text-foreground">
           {cs.title}
         </DialogTitle>
-        <DialogDescription className="mt-4 text-base leading-[1.7] text-muted-foreground">
-          {cs.overview}
-        </DialogDescription>
+        <DialogDescription className="mt-4 text-base leading-[1.7] text-muted-foreground">{cs.overview}</DialogDescription>
         <div className="mt-8 flex flex-col gap-8">
-          <JourneyBlock label="What I built" items={cs.built} />
-          <JourneyBlock label="Key achievements" items={cs.outcomes} />
+          <DetailList label="What I built" items={cs.built} />
+          <DetailList label="Outcomes" items={cs.outcomes} />
           {cs.link && (
             <a
               href={cs.link.href}
-              {...(cs.link.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
-              className="font-heading text-[15px] font-semibold text-primary hover:text-primary/80"
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary hover:text-primary/80"
             >
-              {cs.link.label} →
+              {cs.link.label}
+              <ArrowUpRight className="size-4" strokeWidth={1.5} />
             </a>
           )}
-          <div className="flex flex-wrap gap-[7px] border-t border-white/[0.07] pt-6">
+          <ul className="flex flex-wrap gap-2 border-t border-border pt-6">
             {cs.stack.map((t) => (
-              <Badge
-                key={t}
-                variant="outline"
-                className="rounded-full border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground"
-              >
+              <li key={t} className="rounded-full border border-border bg-background px-3 py-1 text-[13px] text-muted-foreground">
                 {t}
-              </Badge>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </DialogContent>
     </Dialog>
@@ -107,19 +117,18 @@ function CaseStudyCard({ cs }: { cs: CaseStudy }) {
 
 export function CaseStudies() {
   return (
-    <section id="case-studies" aria-label="Case studies">
-      <div className="mx-auto max-w-[1120px] px-6 py-[92px] sm:px-8">
+    <Section id="case-studies" label="Selected work">
         <SectionHeading
-          eyebrow="02 / Case studies"
-          title="Problems solved, and what changed because of it."
-          className="mb-11 [&>h2]:max-w-[18ch]"
+          icon={LayoutGrid}
+          label="Selected work"
+          title="Systems I've built"
+          description="What each one solved, the number it moved, and what I owned."
         />
-        <div className="grid gap-[22px] md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {caseStudies.map((cs) => (
-            <CaseStudyCard key={cs.title} cs={cs} />
+            <CaseStudyCard key={cs.id} cs={cs} />
           ))}
         </div>
-      </div>
-    </section>
+    </Section>
   );
 }

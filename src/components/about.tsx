@@ -1,51 +1,63 @@
 /*
-  About: working principles in a two-column split.
+  About: two columns on desktop. Left: label, statement heading and the bio
+  (its first sentence matches the LinkedIn About, so assistants connect the
+  two). Right: the three working principles stacked as icon rows, each
+  backed by a real example. Stacks into one column on smaller screens.
 */
-import { SectionHeading } from "@/components/section-heading";
+import { Crosshair, Gauge, Layers, UserRound, type LucideIcon } from "lucide-react";
+import { Section, SectionLabel } from "@/components/section-heading";
 
-const principles = [
-  "Understand the real problem before writing a line of code.",
-  "Keep the architecture simple. Complexity is a cost you pay forever.",
-  "Measure it. A number beats an opinion in every design review.",
+const principles: { icon: LucideIcon; title: string; text: string }[] = [
+  {
+    icon: Crosshair,
+    title: "Problem first",
+    text: "Understand the real problem before writing code. On NAB Eye, that meant sitting down with the officers who would use it.",
+  },
+  {
+    icon: Layers,
+    title: "Keep it simple",
+    text: "Complexity is a cost you pay forever. Code Mode replaced 121 tool definitions with 2.",
+  },
+  {
+    icon: Gauge,
+    title: "Measure it",
+    text: "A number beats an opinion in a design review. At PlutoSec I cut cloud costs by 50%.",
+  },
 ];
 
 export function About() {
   return (
-    <section id="about" aria-label="About">
-      <div className="mx-auto max-w-[1120px] px-6 py-[92px] sm:px-8">
-        <div className="flex flex-wrap gap-14">
-          <SectionHeading
-            eyebrow="01 / About"
-            title="I care about the problem, not just the code."
-            className="max-w-[390px] flex-[1_1_280px]"
-          />
-          <div className="flex flex-[2_1_440px] flex-col gap-5">
-            <p className="text-lg leading-[1.7] text-foreground/85">
-              I take systems from a rough idea to production and keep them
-              running there. At NCAI that meant a sovereign AI system where case
-              data never leaves the client&apos;s own network. Elsewhere it has
-              meant an MCP server that cut tool tokens by 83% and a cloud bill
-              cut in half.
-            </p>
-            <p className="text-lg leading-[1.7] text-muted-foreground">
-              Most days I work in Go, Node.js, Kubernetes and Google Cloud, with
-              Next.js on the front end. I&apos;m in my final year of Computer
-              Science at NUST and have been shipping production software since
-              2024.
-            </p>
-            <ul className="mt-2 flex flex-col gap-3.5">
-              {principles.map((p) => (
-                <li key={p} className="flex items-start gap-3.5">
-                  <span className="mt-2 size-[7px] flex-none rounded-[2px] bg-primary shadow-[0_0_10px_rgba(233,180,76,0.6)]" />
-                  <span className="text-base leading-[1.55] font-medium text-foreground">
-                    {p}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <Section id="about" label="About" band>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+        <div>
+          <SectionLabel icon={UserRound} label="About" />
+          <h2 className="mt-5 max-w-[16ch] font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.02] font-medium tracking-[-0.035em] text-foreground">
+            From a rough idea to running in production
+          </h2>
+          <p className="mt-8 max-w-[56ch] text-lg leading-[1.7] text-muted-foreground">
+            I&apos;m <span className="text-foreground">Labib Kamran</span>, a DevOps and full-stack engineer in
+            Islamabad. I build the backend and LLM layer of NAB Eye at NCAI, own cloud infrastructure part-time at
+            PlutoSec, and take freelance work for international clients. I&apos;ve been shipping production software
+            since 2024 and finish my BS in Computer Science at NUST in 2027.
+          </p>
         </div>
+        <ul className="flex flex-col gap-4">
+          {principles.map((p) => {
+            const Icon = p.icon;
+            return (
+              <li key={p.title} className="flex gap-5 rounded-[20px] border border-border bg-card p-6">
+                <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-primary/10 text-primary">
+                  <Icon className="size-5" strokeWidth={1.5} />
+                </span>
+                <div>
+                  <h3 className="font-heading text-lg font-medium text-foreground">{p.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </section>
+    </Section>
   );
 }

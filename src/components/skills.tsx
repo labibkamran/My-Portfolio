@@ -1,36 +1,99 @@
 /*
-  Skills: grouped badge clusters by area.
+  Stack: one row per area (infrastructure first, for the DevOps read), each
+  with its tools as chips. Real logos from simple-icons, monochrome with the
+  brand color on hover; tools without a logo show the name only.
 */
-import { Badge } from "@/components/ui/badge";
-import { SectionHeading } from "@/components/section-heading";
+import type { CSSProperties } from "react";
+import { Boxes } from "lucide-react";
+import {
+  siCloudflare,
+  siDjango,
+  siDocker,
+  siFirebase,
+  siGithubactions,
+  siGo,
+  siGooglecloud,
+  siGraphql,
+  siKubernetes,
+  siLangchain,
+  siMysql,
+  siNextdotjs,
+  siNodedotjs,
+  siPython,
+  siReact,
+  siSupabase,
+  siTypescript,
+  type SimpleIcon,
+} from "simple-icons";
+import { Section, SectionHeading } from "@/components/section-heading";
 import { skillGroups } from "@/lib/data";
+
+const logos: Record<string, SimpleIcon> = {
+  Kubernetes: siKubernetes,
+  Docker: siDocker,
+  "Google Cloud": siGooglecloud,
+  Cloudflare: siCloudflare,
+  "CI/CD": siGithubactions,
+  Go: siGo,
+  "Node.js": siNodedotjs,
+  TypeScript: siTypescript,
+  Python: siPython,
+  Django: siDjango,
+  GraphQL: siGraphql,
+  MySQL: siMysql,
+  Supabase: siSupabase,
+  Firebase: siFirebase,
+  LangChain: siLangchain,
+  "Next.js": siNextdotjs,
+  React: siReact,
+  "React Native": siReact,
+};
+
+function brand(hex: string) {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 70 ? `#${hex}` : "var(--foreground)";
+}
+
+function Chip({ name }: { name: string }) {
+  const icon = logos[name];
+  return (
+    <li
+      className="group/chip flex items-center gap-2.5 rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
+      style={icon ? ({ "--brand": brand(icon.hex) } as CSSProperties) : undefined}
+    >
+      {icon && (
+        <svg viewBox="0 0 24 24" className="size-4 fill-current transition-colors group-hover/chip:text-[var(--brand)]" aria-hidden>
+          <path d={icon.path} />
+        </svg>
+      )}
+      {name}
+    </li>
+  );
+}
 
 export function Skills() {
   return (
-    <section id="skills" aria-label="Skills">
-      <div className="mx-auto max-w-[1120px] px-6 py-[92px] sm:px-8">
-        <SectionHeading eyebrow="04 / Skills" title="What I work with." className="mb-11" />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(232px,1fr))] gap-x-11 gap-y-10">
-          {skillGroups.map((g) => (
-            <div key={g.area} className="flex flex-col gap-4">
-              <h3 className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-primary">
-                {g.area}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {g.items.map((s) => (
-                  <Badge
-                    key={s}
-                    variant="outline"
-                    className="h-auto rounded-[10px] border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-white/[0.06]"
-                  >
-                    {s}
-                  </Badge>
+    <Section id="skills" label="Stack">
+      <SectionHeading
+        icon={Boxes}
+        label="Stack"
+        title="Tools I reach for"
+        description="Kubernetes, Docker and Google Cloud for infrastructure. Node.js, Python and Go on the backend. Next.js on the front end."
+      />
+      <dl className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card/50">
+        {skillGroups.map((g) => (
+          <div key={g.area} className="grid gap-4 px-6 py-5 md:grid-cols-[200px_minmax(0,1fr)] md:items-center md:gap-8">
+            <dt className="font-heading text-base font-medium text-foreground">{g.area}</dt>
+            <dd>
+              <ul className="flex flex-wrap gap-2">
+                {g.items.map((n) => (
+                  <Chip key={n} name={n} />
                 ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
   );
 }

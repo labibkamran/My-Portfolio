@@ -1,41 +1,50 @@
 /*
-  Experience: vertical timeline of roles and education, newest first.
+  Experience: one compact row per role in a single panel. Period, role and
+  organisation, plus the role's headline achievement. A note (e.g. part-time)
+  sits under the dates; roles that run to "Now" carry the live lamp. Full detail lives in the résumé.
 */
-import { SectionHeading } from "@/components/section-heading";
-import { experience } from "@/lib/data";
+import { Briefcase } from "lucide-react";
+import { Section, SectionHeading } from "@/components/section-heading";
+import { StatusLamp } from "@/components/status-lamp";
+import { experience, site } from "@/lib/data";
 
 export function Experience() {
   return (
-    <section id="experience" aria-label="Experience">
-      <div className="mx-auto max-w-[1120px] px-6 py-[92px] sm:px-8">
-        <SectionHeading eyebrow="05 / Experience" title="A short track record." className="mb-12" />
-        <div className="flex flex-col">
+    <Section id="experience" label="Experience" band>
+        <SectionHeading
+          icon={Briefcase}
+          label="Experience"
+          title="Where I've worked"
+          description="Since 2024, across government AI, startups and freelance work for international clients."
+        />
+        <ol className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
           {experience.map((e) => (
-            <div key={e.role + e.org} className="grid grid-cols-1 gap-2 sm:grid-cols-[132px_1fr] sm:gap-7">
-              <div className="pt-0.5 font-mono text-[13px] leading-normal font-semibold text-muted-foreground sm:text-right">
-                {e.period}
+            <li
+              key={e.role + e.org}
+              className="grid gap-2 px-6 py-5 transition-colors hover:bg-foreground/[0.02] md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 md:flex-col">
+                <span className="font-mono text-xs whitespace-nowrap text-subtle">{e.period.replace(" - ", " – ")}</span>
+                {e.note && <span className="text-xs text-muted-foreground">{e.note}</span>}
               </div>
-              <div className="relative border-l border-white/10 pb-10 pl-[30px]">
-                <span className="absolute top-1 -left-[5px] size-[9px] rounded-full bg-primary shadow-[0_0_0_4px_rgba(233,180,76,0.16)]" />
-                <h3 className="font-heading text-[19px] leading-tight font-semibold text-foreground">
-                  {e.role}
+              <div>
+                <h3 className="font-heading text-lg leading-snug font-medium text-foreground">
+                  {e.role} <span className="text-muted-foreground">at {e.org.split(" · ")[0]}</span>
                 </h3>
-                <div className="mt-1 font-mono text-[13.5px] font-medium text-muted-foreground">
-                  {e.org}
-                </div>
-                <ul className="mt-3.5 flex flex-col gap-2">
-                  {e.points.map((pt) => (
-                    <li key={pt} className="relative pl-5 text-[15.5px] leading-relaxed text-muted-foreground">
-                      <span className="absolute top-0 left-0 text-primary">→</span>
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">{e.points[0]}</p>
               </div>
-            </div>
+              {e.period.endsWith("Now") && <StatusLamp tone="live" label="Current" className="md:justify-self-end" />}
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
+        </ol>
+        <a
+          href={site.resume}
+          target="_blank"
+          rel="noopener"
+          className="mt-6 inline-flex text-sm font-medium text-primary hover:text-primary/80"
+        >
+          Full history in the résumé
+        </a>
+    </Section>
   );
 }
