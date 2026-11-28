@@ -10,6 +10,7 @@ import { GithubActivity } from "@/components/github-activity";
 import { Skills } from "@/components/skills";
 import { Experience } from "@/components/experience";
 import { Contact } from "@/components/contact";
+import { LatestPosts } from "@/components/latest-posts";
 import { SiteFooter } from "@/components/site-footer";
 import type { Metadata } from "next";
 import { site, rssFeed } from "@/lib/data";
@@ -41,6 +42,7 @@ export default function Home() {
           <Experience />
           <Skills />
           <GithubActivity />
+          <LatestPosts />
           <Contact />
         </main>
         <SiteFooter />
