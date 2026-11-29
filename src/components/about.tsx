@@ -35,8 +35,7 @@ export function About() {
             From a rough idea to running in production
           </h2>
           <p className="mt-8 max-w-[56ch] text-lg leading-[1.7] text-muted-foreground">
-            I&apos;m <span className="text-foreground">Labib Kamran</span>, a DevOps and full-stack engineer in
-            Islamabad. I build the backend and LLM layer of NAB Eye at NCAI, own cloud infrastructure part-time at
+            I&apos;m <span className="text-foreground">Labib Kamran</span>, a DevOps and full-stack engineer. I build the backend and LLM layer of NAB Eye at NCAI, own cloud infrastructure at
             PlutoSec, and take freelance work for international clients. Go is my backend language, and Kubernetes
             on Google Cloud is where my services run. I&apos;ve been shipping production software
             since 2024 and finish my BS in Computer Science at NUST in 2027.
