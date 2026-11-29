@@ -63,16 +63,18 @@ src/app/globals.css    theme tokens for light and dark
 
 The site has a light theme (warm paper, deep amber) and a dark theme (warm near-black, signal amber). Both are defined as CSS variables in `src/app/globals.css`; the dark theme is the `.dark` class on `<html>`. This README, its banner and the site's Open Graph card use the dark palette.
 
-| | Token | Dark | Light | Used for |
-| --- | --- | --- | --- | --- |
-| <img src="https://img.shields.io/badge/%20-%20-0f1216?style=flat-square" alt=""> | `--background` | `#0f1216` | `#f6f4ef` | Page background |
-| <img src="https://img.shields.io/badge/%20-%20-171b21?style=flat-square" alt=""> | `--card` | `#171b21` | `#ffffff` | Cards, panels |
-| <img src="https://img.shields.io/badge/%20-%20-ece9e3?style=flat-square" alt=""> | `--foreground` | `#ece9e3` | `#16191e` | Body text, headings |
-| <img src="https://img.shields.io/badge/%20-%20-9aa1ac?style=flat-square" alt=""> | `--muted-foreground` | `#9aa1ac` | `#4f5561` | Secondary text |
-| <img src="https://img.shields.io/badge/%20-%20-e9b44c?style=flat-square" alt=""> | `--primary` | `#e9b44c` | `#8f5806` | Actions and key figures |
-| <img src="https://img.shields.io/badge/%20-%20-4cc38a?style=flat-square" alt=""> | `--positive` | `#4cc38a` | `#15803d` | "Live" status lamp |
-| <img src="https://img.shields.io/badge/%20-%20-f07a3a?style=flat-square" alt=""> | `--ember` | `#f07a3a` | `#f07a3a` | Glows inside visuals |
-| <img src="https://img.shields.io/badge/%20-%20-5f9fe0?style=flat-square" alt=""> | `--steel` | `#5f9fe0` | `#5f9fe0` | Diagrams inside visuals |
+<p align="center"><img src=".github/assets/readme-palette.png" alt="Dark theme palette: background #0f1216, card #171b21, foreground #ece9e3, muted foreground #9aa1ac, primary #e9b44c, positive #4cc38a, ember #f07a3a, steel #5f9fe0." width="100%"></p>
+
+| Token | Dark | Light | Used for |
+| --- | --- | --- | --- |
+| `--background` | `#0f1216` | `#f6f4ef` | Page background |
+| `--card` | `#171b21` | `#ffffff` | Cards, panels |
+| `--foreground` | `#ece9e3` | `#16191e` | Body text, headings |
+| `--muted-foreground` | `#9aa1ac` | `#4f5561` | Secondary text |
+| `--primary` | `#e9b44c` | `#8f5806` | Actions and key figures |
+| `--positive` | `#4cc38a` | `#15803d` | "Live" status lamp |
+| `--ember` | `#f07a3a` | `#f07a3a` | Glows inside visuals |
+| `--steel` | `#5f9fe0` | `#5f9fe0` | Diagrams inside visuals |
 
 Type: Space Grotesk for headings, Manrope for body text, JetBrains Mono for labels and code.
 
