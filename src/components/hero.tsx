@@ -1,18 +1,22 @@
 /*
-  Hero: what (oversized two-line headline and one sentence), proof (where the
-  work runs today) and two actions, over a dot grid; the header carries the
-  name and role. Text paints immediately so it can be the LCP; only the pipeline
-  animates in. Below it the page's signature: a live
-  deploy pipeline (git push to production). An amber pulse travels each link
-  in turn and every stage lights up as the pulse reaches it; the cycle is
-  4.8s, links start 0.8s apart (see .flow-line / .node-pulse in globals.css).
-  Horizontal from md, vertical on phones; static under reduced motion.
+  Hero: the H1 is the name with the role beneath it (matching the page title,
+  so search engines and assistants tie "Labib Kamran" to the role), then the
+  value line ("I ship AI systems to production", same as the LinkedIn
+  headline), a description with its key facts highlighted, where the work
+  runs today, availability and two actions, over a dot grid. Below it the
+  page's signature: a live deploy pipeline (git push to production). An
+  amber pulse travels each link in turn and every stage lights up as the
+  pulse reaches it; the cycle is 4.8s, links start 0.8s apart (see
+  .flow-line / .node-pulse in globals.css). Horizontal from md, vertical on
+  phones; static under reduced motion. Text paints immediately so it can be
+  the LCP; only the pipeline animates in.
 */
 import Link from "next/link";
 import { Box, Cpu, GitCommitHorizontal, Radio, ShipWheel, Workflow, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusLamp } from "@/components/status-lamp";
 import { cn } from "@/lib/utils";
+import { site } from "@/lib/data";
 
 const stages: { label: string; icon: LucideIcon }[] = [
   { label: "git push", icon: GitCommitHorizontal },
@@ -67,17 +71,24 @@ export function Hero() {
     <header className="relative overflow-hidden">
       <div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1120px] px-6 pt-16 pb-20 sm:px-8 sm:pt-28 sm:pb-28">
-        <h1 className="font-heading text-[clamp(44px,8.6vw,104px)] leading-[0.98] font-medium tracking-[-0.045em] text-foreground">
-          <span className="block">I ship AI systems</span>{" "}
-          <span className="block">to production</span>
+        <h1 className="font-heading tracking-[-0.045em]">
+          <span className="block text-[clamp(52px,9.4vw,116px)] leading-[0.95] font-medium text-foreground">
+            {site.name}
+          </span>{" "}
+          <span className="mt-3 block text-[clamp(28px,4.6vw,58px)] leading-[1.05] font-normal tracking-[-0.035em] text-muted-foreground">
+            {site.role}
+          </span>
         </h1>
         <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div>
-            <p className="max-w-[34rem] text-lg leading-[1.6] text-muted-foreground">
-              I build the backend and LLM layer of NAB Eye, the AI investigation
-              system Pakistan&apos;s National Accountability Bureau runs inside its
-              own network. I also run cloud infrastructure on Kubernetes and
-              Google Cloud, and I&apos;m building an MCP security scanner in Go.
+            <p className="font-heading text-[clamp(22px,2.4vw,28px)] leading-tight font-medium tracking-[-0.02em] text-foreground">
+              {site.tagline}
+            </p>
+            <p className="mt-4 max-w-[36rem] text-lg leading-[1.6] text-muted-foreground">
+              I build the backend and LLM layer of <strong className="font-medium text-foreground">NAB Eye</strong>,
+              the AI investigation system Pakistan&apos;s National Accountability Bureau runs inside its own network.
+              I also run <strong className="font-medium text-foreground">cloud infrastructure on Kubernetes and Google Cloud</strong>,
+              and I&apos;m building an <strong className="font-medium text-foreground">MCP security scanner in Go</strong>.
             </p>
             <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-subtle">
               Currently at
