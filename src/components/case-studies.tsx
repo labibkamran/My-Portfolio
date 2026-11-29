@@ -2,7 +2,7 @@
 
 /*
   Case studies as a bento grid. NAB Eye spans two columns, the tutoring
-  platform spans the full row with its visual beside the text. Each card shows
+  platform and ArenaOS span the full row with their visual beside the text. Each card shows
   its picture from work-visuals.tsx and one line of text; a cursor-follow
   spotlight answers hover. The whole card opens the detail dialog (overview,
   what was built, outcomes, link).
@@ -25,8 +25,12 @@ import { caseStudies, type CaseStudy } from "@/lib/data";
 
 const span: Partial<Record<CaseStudy["id"], string>> = {
   "nab-eye": "md:col-span-2",
+  arenaos: "md:col-span-2 lg:col-span-3 lg:flex-row",
   tutoring: "md:col-span-2 lg:col-span-3 lg:flex-row",
 };
+
+/** Full-row cards: the picture sits beside the text on large screens. */
+const wideCards = new Set<CaseStudy["id"]>(["arenaos", "tutoring"]);
 
 function track(e: PointerEvent<HTMLElement>) {
   const r = e.currentTarget.getBoundingClientRect();
@@ -49,7 +53,7 @@ function DetailList({ label, items }: { label: string; items: string[] }) {
 
 function CaseStudyCard({ cs }: { cs: CaseStudy }) {
   const Visual = workVisuals[cs.id];
-  const wide = cs.id === "tutoring";
+  const wide = wideCards.has(cs.id);
   return (
     <Dialog>
       <article

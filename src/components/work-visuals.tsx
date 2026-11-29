@@ -2,7 +2,8 @@
   One small picture per case study, built in code so it stays sharp and
   light. Each shows what the project does rather than decorating it:
   NAB Eye's sealed network, Code Mode's token cut, CashPilot's shared ledger,
-  Tadabbur's ask-and-point flow, mcpwarden's scan, the tutoring pipeline.
+  Tadabbur's ask-and-point flow, mcpwarden's scan, ArenaOS's last-unit race,
+  the tutoring pipeline.
   Mock values are illustrative UI, not claims; real figures come from data.ts.
 */
 import type { ReactNode } from "react";
@@ -191,6 +192,34 @@ function McpWarden() {
   );
 }
 
+function ArenaOS() {
+  // The last-unit race from ArenaOS's test suite: 20 buyers, one 201.
+  const cells = Array.from({ length: 20 }, (_, i) => i === 6);
+  return (
+    <Frame glow="radial-gradient(60% 90% at 30% 50%, rgba(233,180,76,0.14), transparent 70%)" className="h-full min-h-52">
+      <div className="flex h-full flex-col justify-center gap-4 px-5 py-6">
+        <div className="grid grid-cols-10 gap-1.5">
+          {cells.map((won, i) => (
+            <span
+              key={i}
+              className={cn(
+                "grid h-7 place-items-center rounded-[7px] border font-mono text-[10px]",
+                won ? "border-primary/60 bg-primary/10 text-primary" : "border-dashed border-foreground/20 text-subtle"
+              )}
+            >
+              {won ? "201" : "409"}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-[10px] border border-border bg-card px-3 py-2 font-mono text-xs text-foreground">CHECK (stock &gt;= 0)</span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 font-mono text-xs text-primary">20 buyers · 1 order · stock 0</span>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
 function Tutoring() {
   const steps = ["Recording", "Transcript", "Topics", "Quiz", "Report"];
   return (
@@ -220,5 +249,6 @@ export const workVisuals: Record<CaseStudy["id"], () => ReactNode> = {
   cashpilot: CashPilot,
   tadabbur: Tadabbur,
   mcpwarden: McpWarden,
+  arenaos: ArenaOS,
   tutoring: Tutoring,
 };
