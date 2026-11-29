@@ -16,9 +16,11 @@ import {
   siGraphql,
   siKubernetes,
   siLangchain,
+  siMongodb,
   siMysql,
   siNextdotjs,
   siNodedotjs,
+  siPostgresql,
   siPython,
   siReact,
   siSupabase,
@@ -40,6 +42,8 @@ const logos: Record<string, SimpleIcon> = {
   Python: siPython,
   Django: siDjango,
   GraphQL: siGraphql,
+  PostgreSQL: siPostgresql,
+  MongoDB: siMongodb,
   MySQL: siMysql,
   Supabase: siSupabase,
   Firebase: siFirebase,
@@ -78,7 +82,7 @@ export function Skills() {
         icon={Boxes}
         label="Stack"
         title="Tools I reach for"
-        description="Kubernetes, Docker and Google Cloud for infrastructure. Node.js, Python and Go on the backend. Next.js on the front end."
+        description="Go (Golang) on the backend, with Node.js and Python where they fit. Kubernetes, Docker and Google Cloud for infrastructure. Next.js on the front end."
       />
       <dl className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card/50">
         {skillGroups.map((g) => (

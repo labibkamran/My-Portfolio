@@ -8,7 +8,7 @@ export const site = {
   role: "DevOps & Full-Stack Engineer",
   tagline: "I ship AI systems to production",
   description:
-    "DevOps and full-stack engineer in Islamabad. I build the LLM backend of NAB Eye at NCAI and run production infrastructure on Kubernetes and Google Cloud.",
+    "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye's LLM backend at NCAI and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran2003@gmail.com",
   githubUser: "labibkamran",
@@ -183,7 +183,7 @@ export const caseStudies: CaseStudy[] = [
 export const skillGroups = [
   { area: "Infrastructure", items: ["Kubernetes", "Docker", "Google Cloud", "AWS", "Cloudflare", "CI/CD"] },
   { area: "Backend", items: ["Go", "Node.js", "TypeScript", "Python", "Django", "REST", "GraphQL"] },
-  { area: "Data", items: ["SQL", "MySQL", "Supabase", "Firebase"] },
+  { area: "Data", items: ["SQL", "PostgreSQL", "MongoDB", "MySQL", "Supabase", "Firebase"] },
   { area: "AI", items: ["LLM integration", "MCP servers", "LangChain"] },
   { area: "Frontend and mobile", items: ["Next.js", "React", "React Native"] },
 ];

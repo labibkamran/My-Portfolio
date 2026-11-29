@@ -32,7 +32,7 @@ export function Contact() {
               Let&apos;s build something that lasts
             </h2>
             <p className="mx-auto mt-6 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
-              Open to DevOps, backend and AI infrastructure work. I work remotely
+              Open to Go backend, DevOps and AI infrastructure work. I work remotely
               from Islamabad (UTC+5). Tell me what you&apos;re building.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

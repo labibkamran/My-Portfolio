@@ -20,7 +20,7 @@ import { site } from "@/lib/data";
 
 const stages: { label: string; icon: LucideIcon }[] = [
   { label: "git push", icon: GitCommitHorizontal },
-  { label: "CI build", icon: Workflow },
+  { label: "go build", icon: Workflow },
   { label: "Container", icon: Box },
   { label: "Kubernetes", icon: ShipWheel },
   { label: "LLM service", icon: Cpu },
@@ -34,7 +34,7 @@ function Pipeline() {
     <div className="relative">
       <div aria-hidden className="pointer-events-none absolute -inset-x-10 -inset-y-16 -z-10 bg-[radial-gradient(50%_60%_at_85%_50%,rgba(240,122,58,0.18),transparent_70%),radial-gradient(40%_50%_at_60%_40%,rgba(233,180,76,0.12),transparent_70%)] blur-2xl" />
       <ol
-        aria-label="How I ship: git push, CI build, container, Kubernetes, LLM service, production"
+        aria-label="How I ship: git push, go build, container, Kubernetes, LLM service, production"
         className="flex flex-col items-stretch rounded-[24px] border border-border bg-card/70 p-4 backdrop-blur-md md:flex-row md:items-center md:p-5"
       >
         {stages.map((s, i) => {
@@ -87,8 +87,9 @@ export function Hero() {
             <p className="mt-4 max-w-[36rem] text-lg leading-[1.6] text-muted-foreground">
               I build the backend and LLM layer of <strong className="font-medium text-foreground">NAB Eye</strong>,
               the AI investigation system Pakistan&apos;s National Accountability Bureau runs inside its own network.
-              I also run <strong className="font-medium text-foreground">cloud infrastructure on Kubernetes and Google Cloud</strong>,
-              and I&apos;m building an <strong className="font-medium text-foreground">MCP security scanner in Go</strong>.
+              I write backend services in <strong className="font-medium text-foreground">Go</strong>, including
+              mcpwarden, an <strong className="font-medium text-foreground">MCP security scanner</strong>, and run{" "}
+              <strong className="font-medium text-foreground">cloud infrastructure on Kubernetes and Google Cloud</strong>.
             </p>
             <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-subtle">
               Currently at
@@ -103,7 +104,7 @@ export function Hero() {
             </p>
           </div>
           <div className="flex flex-col items-start gap-4 md:items-end">
-            <StatusLamp tone="live" label="Open to remote DevOps and backend work" />
+            <StatusLamp tone="live" label="Open to remote Go backend and DevOps work" />
             <div className="flex flex-wrap gap-3">
               <Link href="/#case-studies" className={cn(buttonVariants({ size: "hero" }), "font-medium")}>
                 View my work
