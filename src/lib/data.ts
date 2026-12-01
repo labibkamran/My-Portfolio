@@ -27,7 +27,7 @@ export const rssFeed = {
 };
 
 export type CaseStudy = {
-  id: "nab-eye" | "code-mode" | "cashpilot" | "tadabbur" | "mcpwarden" | "tutoring";
+  id: "nab-eye" | "code-mode" | "cashpilot" | "tadabbur" | "mcpwarden" | "arenaos" | "tutoring";
   kicker: string;
   title: string;
   short: string;
@@ -157,6 +157,32 @@ export const caseStudies: CaseStudy[] = [
       label: "Follow it on GitHub",
     },
     status: { label: "Building in public", tone: "building" },
+  },
+  {
+    id: "arenaos",
+    kicker: "Backend · Real-time",
+    title: "ArenaOS: league and live streaming platform",
+    short: "A self-hosted platform for sports leagues: fixtures, event-sourced scoring, a store that never oversells, live streaming, and QR access for fans with no account.",
+    summary:
+      "A self-hosted, multi-tenant platform that runs a sports league's matchday from one API, started with one Docker Compose command.",
+    stack: ["Node.js + TypeScript", "PostgreSQL", "Redis streams", "MediaMTX", "Flutter", "Docker Compose", "k6 + Selenium Grid"],
+    overview:
+      "ArenaOS covers the whole matchday: scheduling a league, scoring a game, managing club rosters, selling the jersey, streaming the match, and letting a fan join by scanning a QR code without creating an account. No sport is built into the code. Football, basketball, cricket and esports are rows in the database, and a new sport is one JSON document.",
+    built: [
+      "Fixture generators written from scratch: round-robin with byes and withdrawals, Swiss pairing with backtracking, and single and double elimination brackets.",
+      "Event-sourced scoring with HMAC-signed events. A disallowed goal is undone by a compensating event, never by editing a row, and standings are rebuilt from the log on every read.",
+      "Correctness from the database: a conditional UPDATE and CHECK constraints stop overselling, and stored first responses make every client retry safe.",
+      "Live streaming through MediaMTX (RTMP, WebRTC and HLS), 4-way co-streaming with host handoff, and a Flutter app that keeps working offline.",
+    ],
+    outcomes: [
+      "20 concurrent buyers for the last unit: exactly 1 order, 19 rejected, stock never below zero.",
+      "500 viewers and 50 chat posters under k6: 0% errors and a p95 of 89 ms on a laptop.",
+      "133 unit and integration tests on real PostgreSQL, plus Selenium Grid and Appium runs on a physical Android phone.",
+    ],
+    link: {
+      href: "https://github.com/labibkamran/ArenaOS",
+      label: "View the code on GitHub",
+    },
   },
   {
     id: "tutoring",
