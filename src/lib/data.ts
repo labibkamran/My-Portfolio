@@ -16,7 +16,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/labibkamran/",
   x: "https://x.com/LabibKamra6962",
   resume:
-    "https://drive.google.com/file/d/1b3CRhrYtIV_yjHcONxDzypyYTwH_Je8y/view?usp=sharing",
+    "https://drive.google.com/file/d/1Sf0PWyi-kAzu3MP2B0aR6_Cj919D-mkX/view?usp=sharing",
   // Canonical host. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging deploy).
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://labibkamran.com").replace(/\/$/, ""),
 };
