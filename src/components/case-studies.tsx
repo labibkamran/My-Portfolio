@@ -5,7 +5,8 @@
   platform and ArenaOS span the full row with their visual beside the text. Each card shows
   its picture from work-visuals.tsx and one line of text; a cursor-follow
   spotlight answers hover. The whole card opens the detail dialog (overview,
-  what was built, outcomes, link).
+  what was built, outcomes, link). Below the grid, a compact list of live
+  client websites, each row linking out.
 */
 import type { PointerEvent } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
@@ -21,7 +22,7 @@ import { Section, SectionHeading } from "@/components/section-heading";
 import { StatusLamp } from "@/components/status-lamp";
 import { workVisuals } from "@/components/work-visuals";
 import { cn } from "@/lib/utils";
-import { caseStudies, type CaseStudy } from "@/lib/data";
+import { caseStudies, clientSites, type CaseStudy } from "@/lib/data";
 
 const span: Partial<Record<CaseStudy["id"], string>> = {
   "nab-eye": "md:col-span-2",
@@ -133,6 +134,27 @@ export function CaseStudies() {
             <CaseStudyCard key={cs.id} cs={cs} />
           ))}
         </div>
+        <h3 className="mt-16 font-heading text-xl font-medium text-foreground">Client websites</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Live sites I built and shipped for businesses abroad.</p>
+        <ul className="mt-6 divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
+          {clientSites.map((s) => (
+            <li key={s.href}>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener"
+                className="group grid gap-1 px-6 py-4 transition-colors hover:bg-foreground/[0.02] md:grid-cols-[220px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
+              >
+                <span className="font-mono text-sm text-foreground">{s.name}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">{s.what}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-subtle group-hover:text-primary">
+                  {s.region}
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
     </Section>
   );
 }
