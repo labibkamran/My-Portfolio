@@ -206,6 +206,35 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
+export type ClientSite = { name: string; href: string; region: string; what: string };
+
+export const clientSites: ClientSite[] = [
+  {
+    name: "fixcheetah.com",
+    href: "https://fixcheetah.com",
+    region: "Canada",
+    what: "Service and booking site for an appliance repair and fireplace company in British Columbia.",
+  },
+  {
+    name: "shop.fixcheetah.com",
+    href: "https://shop.fixcheetah.com",
+    region: "Canada",
+    what: "Next.js parts store for the same company, with shipping across Canada and warehouse pickup.",
+  },
+  {
+    name: "bridgewater.ae",
+    href: "https://bridgewater.ae",
+    region: "Dubai",
+    what: "Lead-generation site for an off-plan real estate brokerage, with project listings and enquiries.",
+  },
+  {
+    name: "plutosec.ca · plutosec.us",
+    href: "https://plutosec.ca",
+    region: "Canada · US",
+    what: "Marketing sites for a cybersecurity firm, one per market.",
+  },
+];
+
 export const skillGroups = [
   { area: "Infrastructure", items: ["Kubernetes", "Docker", "Google Cloud", "AWS", "Cloudflare", "CI/CD"] },
   { area: "Backend", items: ["Go", "Node.js", "TypeScript", "Python", "Django", "REST", "GraphQL"] },
