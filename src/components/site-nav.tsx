@@ -1,7 +1,7 @@
 /*
   Sticky header in three zones: identity on the left (mark, name and role, so
   the first glance says who this is), the section links in a pill in the
-  middle, and actions on the right (theme toggle, résumé). Below md the links
+  middle, and actions on the right (theme toggle, résumé). Below lg the links
   move into MobileMenu; the theme toggle stays in the bar.
 */
 import Link from "next/link";
@@ -16,6 +16,7 @@ import { site } from "@/lib/data";
 export const navLinks: NavLink[] = [
   { href: "/#about", label: "About" },
   { href: "/#case-studies", label: "Work" },
+  { href: "/#clients", label: "Clients" },
   { href: "/#experience", label: "Experience" },
   { href: "/blog", label: "Blog" },
   { href: "/#contact", label: "Contact" },
@@ -24,7 +25,7 @@ export const navLinks: NavLink[] = [
 export function SiteNav() {
   return (
     <header id="top" className="sticky top-0 z-50 border-b border-border bg-background/75 backdrop-blur-xl backdrop-saturate-150">
-      <nav aria-label="Main" className="relative mx-auto grid h-16 max-w-[1120px] grid-cols-[1fr_auto] items-center gap-4 px-6 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
+      <nav aria-label="Main" className="relative mx-auto grid h-16 max-w-[1120px] grid-cols-[1fr_auto] items-center gap-4 px-6 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="flex items-center gap-3 justify-self-start rounded-[10px]">
           <span className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-primary to-ember font-heading text-[13px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
             LK

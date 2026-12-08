@@ -28,7 +28,7 @@ export function MobileMenu({ links, resume }: { links: { href: string; label: st
   const Icon = open ? X : Menu;
 
   return (
-    <div ref={root} className="md:hidden">
+    <div ref={root} className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}

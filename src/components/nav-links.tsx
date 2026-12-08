@@ -34,7 +34,7 @@ export function NavLinks({ links }: { links: NavLink[] }) {
     href.startsWith("/#") ? pathname === "/" && href === `/#${section}` : pathname.startsWith(href);
 
   return (
-    <ul className="hidden items-center gap-1 rounded-full border border-border bg-card/70 p-1 md:flex">
+    <ul className="hidden items-center gap-1 rounded-full border border-border bg-card/70 p-1 lg:flex">
       {links.map((l) => {
         const active = isActive(l.href);
         return (
