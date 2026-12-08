@@ -3,6 +3,8 @@
   a quiet table of contents in the right margin on wide screens, and
   BlogPosting + Breadcrumb JSON-LD. All colors are theme tokens (article
   text via .prose in globals.css), so posts follow light and dark mode.
+  Titles that would pass 60 characters with the " · Labib Kamran" suffix
+  are used on their own so search results don't truncate them.
 */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { meta } = await getPost(slug);
   return {
-    title: meta.title,
+    title: `${meta.title} · ${site.name}`.length > 60 ? { absolute: meta.title } : meta.title,
     description: meta.description,
     keywords: meta.tags,
     alternates: { canonical: `/blog/${slug}`, types: rssFeed },

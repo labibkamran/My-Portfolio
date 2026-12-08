@@ -29,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const description = site.description;
-const title = `${site.name} — ${site.role}`;
+const title = `${site.name} — ${site.role}, Go & Kubernetes`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
