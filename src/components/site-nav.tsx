@@ -16,8 +16,8 @@ import { site } from "@/lib/data";
 export const navLinks: NavLink[] = [
   { href: "/#about", label: "About" },
   { href: "/#case-studies", label: "Work" },
-  { href: "/#clients", label: "Clients" },
   { href: "/#experience", label: "Experience" },
+  { href: "/#clients", label: "Clients" },
   { href: "/blog", label: "Blog" },
   { href: "/#contact", label: "Contact" },
 ];

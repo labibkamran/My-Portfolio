@@ -21,11 +21,11 @@ const description =
 export async function generateMetadata(): Promise<Metadata> {
   const posts = await getAllPosts();
   return {
-    title: "Blog",
+    title: { absolute: `${site.name}'s Blog: Engineering, AI and Business` },
     description,
     alternates: { canonical: "/blog", types: rssFeed },
     openGraph: { title: `Blog · ${site.name}`, description, url: "/blog", type: "website" },
-    robots: posts.length ? undefined : { index: false, follow: true },
+    ...(posts.length ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

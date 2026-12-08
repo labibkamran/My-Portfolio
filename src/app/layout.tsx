@@ -3,6 +3,8 @@
   JSON-LD on every page, and theme setup. The server renders dark; the
   inline head script swaps to the saved theme (or the OS setting) before the
   first paint, which is why <html> has suppressHydrationWarning.
+  JetBrains Mono only styles small labels, so it is not preloaded and never
+  competes with the hero text for bandwidth.
 */
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Manrope, JetBrains_Mono } from "next/font/google";
@@ -23,10 +25,11 @@ const manrope = Manrope({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 const description = site.description;
-const title = `${site.name} — ${site.role}`;
+const title = `${site.name} — ${site.role}, Go & Kubernetes`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

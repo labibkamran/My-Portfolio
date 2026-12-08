@@ -10,7 +10,7 @@ export const site = {
   description:
     "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye's LLM backend at NCAI and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
-  email: "labibkamran2003@gmail.com",
+  email: "labibkamran18@gmail.com",
   githubUser: "labibkamran",
   github: "https://github.com/labibkamran",
   linkedin: "https://www.linkedin.com/in/labibkamran/",
@@ -263,6 +263,11 @@ export const clientSites: ClientSite[] = [
     image: "/clients/bridgewater.webp",
   },
 ];
+
+/** The three clients shown on the home page, in order; /websites shows all of them. */
+export const homeClients = ["fixcheetah.com", "bridgewater.ae", "plutosec.ca · plutosec.us"].map(
+  (d) => clientSites.find((c) => c.domain === d)!
+);
 
 export const skillGroups = [
   { area: "Infrastructure", items: ["Kubernetes", "Docker", "Google Cloud", "AWS", "Cloudflare", "CI/CD"] },
