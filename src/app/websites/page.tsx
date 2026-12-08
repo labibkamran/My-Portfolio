@@ -343,6 +343,14 @@ function WhyAndProcess() {
 }
 
 function Price({ p }: { p: Package }) {
+  if (p.priceNote) {
+    return (
+      <p className="font-heading text-2xl font-medium text-foreground">
+        {p.priceNote.label}
+        <span className="mt-1 block text-sm font-normal text-subtle">{p.priceNote.detail}</span>
+      </p>
+    );
+  }
   if (p.price === null) {
     return (
       <p className="font-heading text-2xl font-medium text-foreground">

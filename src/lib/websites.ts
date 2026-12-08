@@ -3,7 +3,8 @@
   Edit copy, prices and terms here; the page reads everything from this file.
   businessEmail is the address this page and its quote form use (the home
   page uses site.email). Prices are USD "from" amounts; while a price is null its card shows
-  "Fixed quote" instead of a number. waLink builds the WhatsApp chat link
+  "Fixed quote" instead of a number, or its priceNote when it has one (the
+  care plan is priced by the work each client wants covered). waLink builds the WhatsApp chat link
   with the message already typed; the page adds where the click came from
   (hero, floating, final) and any ?ref= tag so you can see each lead's source.
 */
@@ -160,6 +161,7 @@ export type Package = {
   includes: string[];
   price: number | null;
   per?: string;
+  priceNote?: { label: string; detail: string };
   recommended?: boolean;
 };
 
@@ -195,9 +197,10 @@ export const packages: Package[] = [
 export const carePlan: Package = {
   name: "Care plan",
   bestFor: "Any site, including ones I didn't build",
-  includes: ["Hosting", "Updates", "Backups", "Uptime checks", "A set number of small changes each month"],
+  includes: ["Hosting", "Updates", "Backups", "Uptime checks", "Changes as you need them"],
   price: null,
   per: "month",
+  priceNote: { label: "Based on your needs", detail: "Priced by the work you want covered each month" },
 };
 
 export const faqs = [
