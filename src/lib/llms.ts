@@ -46,7 +46,7 @@ export async function llmsSummary() {
 ## Work
 ${work}
 
-## Client websites
+## Websites for businesses\nLabib also builds websites for small and medium businesses: business websites, booking sites, online stores, lead-generation pages, redesigns and monthly care. Fixed quotes; details, pricing and contact at ${site.url}/websites.\n\n## Client websites
 ${clients}
 
 ## Experience
