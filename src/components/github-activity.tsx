@@ -244,7 +244,7 @@ export function GithubActivity() {
   ];
 
   return (
-    <Section id="github" label="GitHub activity" band>
+    <Section id="github" label="GitHub activity">
         <SectionHeading
           icon={Activity}
           label="GitHub activity"

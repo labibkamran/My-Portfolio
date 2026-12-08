@@ -16,7 +16,7 @@ export async function LatestPosts() {
   if (!posts.length) return null;
   const [latest, ...rest] = posts;
   return (
-    <Section id="writing" label="Writing">
+    <Section id="writing" label="Writing" band>
       <SectionHeading
         icon={PenLine}
         label="Writing"

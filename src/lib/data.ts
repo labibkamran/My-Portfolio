@@ -206,32 +206,61 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
-export type ClientSite = { name: string; href: string; region: string; what: string };
+export type ClientSite = {
+  name: string;
+  domain: string;
+  href: string;
+  region: string;
+  kind: string;
+  what: string;
+  image: string;
+};
 
 export const clientSites: ClientSite[] = [
   {
-    name: "fixcheetah.com",
-    href: "https://fixcheetah.com",
-    region: "Canada",
-    what: "Service and booking site for an appliance repair and fireplace company in British Columbia.",
-  },
-  {
-    name: "shop.fixcheetah.com",
-    href: "https://shop.fixcheetah.com",
-    region: "Canada",
-    what: "Next.js parts store for the same company, with shipping across Canada and warehouse pickup.",
-  },
-  {
-    name: "bridgewater.ae",
-    href: "https://bridgewater.ae",
-    region: "Dubai",
-    what: "Lead-generation site for an off-plan real estate brokerage, with project listings and enquiries.",
-  },
-  {
-    name: "plutosec.ca · plutosec.us",
+    name: "PlutoSec",
+    domain: "plutosec.ca · plutosec.us",
     href: "https://plutosec.ca",
     region: "Canada · US",
+    kind: "Cybersecurity",
     what: "Marketing sites for a cybersecurity firm, one per market.",
+    image: "/clients/plutosec.webp",
+  },
+  {
+    name: "The Cyber Security",
+    domain: "thecybersecurity.ca",
+    href: "https://thecybersecurity.ca",
+    region: "Canada",
+    kind: "Training",
+    what: "Course site for a Toronto school teaching cyber security and AI to beginners through live, instructor-led online classes.",
+    image: "/clients/thecybersecurity.webp",
+  },
+  {
+    name: "Fix Cheetah",
+    domain: "fixcheetah.com",
+    href: "https://fixcheetah.com",
+    region: "Canada",
+    kind: "Service booking",
+    what: "Service and booking site for an appliance repair and fireplace company in British Columbia.",
+    image: "/clients/fixcheetah.webp",
+  },
+  {
+    name: "Fix Cheetah Parts",
+    domain: "shop.fixcheetah.com",
+    href: "https://shop.fixcheetah.com",
+    region: "Canada",
+    kind: "E-commerce",
+    what: "Next.js parts store for the same company, with shipping across Canada and warehouse pickup.",
+    image: "/clients/fixcheetah-shop.webp",
+  },
+  {
+    name: "Bridgewater Estates",
+    domain: "bridgewater.ae",
+    href: "https://bridgewater.ae",
+    region: "Dubai",
+    kind: "Real estate",
+    what: "Lead-generation site for an off-plan real estate brokerage, with project listings and enquiries.",
+    image: "/clients/bridgewater.webp",
   },
 ];
 

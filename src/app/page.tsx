@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site-nav";
 import { Hero } from "@/components/hero";
 import { About } from "@/components/about";
 import { CaseStudies } from "@/components/case-studies";
+import { Clients } from "@/components/clients";
 import { GithubActivity } from "@/components/github-activity";
 import { Skills } from "@/components/skills";
 import { Experience } from "@/components/experience";
@@ -39,6 +40,7 @@ export default function Home() {
           <Hero />
           <About />
           <CaseStudies />
+          <Clients />
           <Experience />
           <Skills />
           <GithubActivity />

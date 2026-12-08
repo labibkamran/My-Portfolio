@@ -77,7 +77,7 @@ function Chip({ name }: { name: string }) {
 
 export function Skills() {
   return (
-    <Section id="skills" label="Stack">
+    <Section id="skills" label="Stack" band>
       <SectionHeading
         icon={Boxes}
         label="Stack"

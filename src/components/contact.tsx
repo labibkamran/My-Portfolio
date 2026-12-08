@@ -19,7 +19,7 @@ const profiles = [
 
 export function Contact() {
   return (
-    <Section id="contact" label="Contact" band>
+    <Section id="contact" label="Contact">
         <div className="relative overflow-hidden rounded-[32px] border border-border bg-card px-6 py-20 text-center sm:px-12 sm:py-28">
           <div aria-hidden className="dot-grid absolute inset-0" />
           <div

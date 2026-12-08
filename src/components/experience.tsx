@@ -10,7 +10,7 @@ import { experience, site } from "@/lib/data";
 
 export function Experience() {
   return (
-    <Section id="experience" label="Experience" band>
+    <Section id="experience" label="Experience">
         <SectionHeading
           icon={Briefcase}
           label="Experience"
