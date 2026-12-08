@@ -4,7 +4,7 @@
   followed by every post in full). Built from the same data as the pages, so
   it never drifts.
 */
-import { site, caseStudies, experience } from "@/lib/data";
+import { site, caseStudies, clientSites, experience } from "@/lib/data";
 import { getAllPosts, getPostMarkdown } from "@/lib/posts";
 
 export async function llmsSummary() {
@@ -21,6 +21,9 @@ export async function llmsSummary() {
       ].join("\n")
     )
     .join("\n\n");
+  const clients = clientSites
+    .map((c) => `- [${c.name}](${c.href}) (${c.domain}, ${c.region}, ${c.kind}): ${c.what}`)
+    .join("\n");
   const roles = experience
     .filter((e) => !e.role.startsWith("BS "))
     .map((e) => `- ${e.role}, ${e.org} (${e.period})`)
@@ -42,6 +45,9 @@ export async function llmsSummary() {
 
 ## Work
 ${work}
+
+## Client websites
+${clients}
 
 ## Experience
 ${roles}
