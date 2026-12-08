@@ -40,8 +40,8 @@ export default function Home() {
           <Hero />
           <About />
           <CaseStudies />
-          <Clients />
           <Experience />
+          <Clients />
           <Skills />
           <GithubActivity />
           <LatestPosts />

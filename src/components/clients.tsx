@@ -1,19 +1,20 @@
 /*
-  Clients: live websites built for businesses abroad. Each card is a browser
-  window (title bar with the domain, then a homepage screenshot from
-  public/clients/) above the business name, a kind chip, one line on what
-  the site does, and where the client is. The whole card opens the live site
-  in a new tab. On desktop the first two cards run wide and the rest sit
-  three to a row; screenshots are lazy-loaded 1200x600 WebP.
+  Clients on the home page: three live client sites in one row (homeClients
+  in data.ts: Fix Cheetah, Bridgewater, PlutoSec); /websites shows the full
+  set. Each card is a browser window (title bar with the domain, then a
+  homepage screenshot from public/clients/) above the business name, a kind
+  chip, one line on what the site does, and where the client is; the whole
+  card opens the live site in a new tab. Screenshots are lazy-loaded
+  1200x600 WebP. A banner under the row sends business owners to /websites.
 */
-import { ArrowUpRight, Globe, MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Globe, MapPin } from "lucide-react";
 import { Section, SectionHeading } from "@/components/section-heading";
-import { cn } from "@/lib/utils";
-import { clientSites, type ClientSite } from "@/lib/data";
+import { homeClients, type ClientSite } from "@/lib/data";
 
-function ClientCard({ c, wide }: { c: ClientSite; wide: boolean }) {
+function ClientCard({ c }: { c: ClientSite }) {
   return (
-    <li className={cn(wide ? "lg:col-span-3" : "lg:col-span-2", "md:last:odd:col-span-2")}>
+    <li>
       <a
         href={c.href}
         target="_blank"
@@ -76,18 +77,31 @@ function ClientCard({ c, wide }: { c: ClientSite; wide: boolean }) {
 
 export function Clients() {
   return (
-    <Section id="clients" label="Clients" band>
+    <Section id="clients" label="Clients">
       <SectionHeading
         icon={Globe}
         label="Clients"
         title="Websites I've built for clients"
         description="Live sites I built and shipped for businesses in Canada, the US and Dubai."
       />
-      <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
-        {clientSites.map((c, i) => (
-          <ClientCard key={c.href} c={c} wide={i < 2} />
+      <ul className="grid gap-5 md:grid-cols-3">
+        {homeClients.map((c) => (
+          <ClientCard key={c.href} c={c} />
         ))}
       </ul>
+      <Link
+        href="/websites"
+        className="group mt-8 flex flex-col gap-4 rounded-[20px] border border-primary/30 bg-primary/[0.06] px-6 py-5 transition-colors hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <span>
+          <span className="block font-heading text-lg font-medium text-foreground">Need a website for your business?</span>
+          <span className="mt-1 block text-sm text-muted-foreground">Services, pricing and how it works, on one page.</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+          See website packages
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
+        </span>
+      </Link>
     </Section>
   );
 }

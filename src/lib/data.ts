@@ -264,6 +264,11 @@ export const clientSites: ClientSite[] = [
   },
 ];
 
+/** The three clients shown on the home page, in order; /websites shows all of them. */
+export const homeClients = ["fixcheetah.com", "bridgewater.ae", "plutosec.ca · plutosec.us"].map(
+  (d) => clientSites.find((c) => c.domain === d)!
+);
+
 export const skillGroups = [
   { area: "Infrastructure", items: ["Kubernetes", "Docker", "Google Cloud", "AWS", "Cloudflare", "CI/CD"] },
   { area: "Backend", items: ["Go", "Node.js", "TypeScript", "Python", "Django", "REST", "GraphQL"] },
