@@ -9,6 +9,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { getAllPosts, getPost } from "@/lib/posts";
 import { formatDate } from "@/lib/format";
 import { site, rssFeed } from "@/lib/data";
@@ -112,9 +113,7 @@ export default async function PostPage({ params }: Props) {
             </h1>
             <p className="mt-4 text-[19px] leading-[1.6] text-muted-foreground">{meta.description}</p>
             <div className="mt-6 flex items-center gap-3">
-              <span className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-primary to-ember font-heading text-[13px] font-semibold text-primary-foreground">
-                LK
-              </span>
+              <Logo className="h-7" />
               <p className="text-sm leading-snug">
                 <Link href="/" className="font-medium text-foreground hover:text-primary">
                   {site.name}

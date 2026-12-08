@@ -33,6 +33,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Section, SectionHeading, SectionLabel } from "@/components/section-heading";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WhatsAppButton, WhatsAppGlyph } from "@/components/websites/whatsapp-button";
 import { FloatingWhatsApp } from "@/components/websites/floating-whatsapp";
@@ -99,9 +100,7 @@ function Header() {
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl backdrop-saturate-150">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-6 sm:px-8">
         <Link href="/websites" className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-primary to-ember font-heading text-[13px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
-            LK
-          </span>
+          <Logo className="h-7" />
           <span className="flex flex-col leading-tight">
             <span className="font-heading text-[15px] font-medium text-foreground">{site.name}</span>
             <span className="hidden text-xs text-subtle sm:block">Websites for businesses</span>
@@ -512,7 +511,10 @@ function Footer() {
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-6 py-10 sm:px-8 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="font-heading text-lg font-medium text-foreground">{site.name}</p>
+          <p className="flex items-center gap-3 font-heading text-lg font-medium text-foreground">
+            <Logo className="h-6" />
+            {site.name}
+          </p>
           <p className="mt-1 max-w-[28rem] text-sm text-muted-foreground">
             Web developer in Islamabad, Pakistan, working with clients worldwide.
           </p>
