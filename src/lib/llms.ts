@@ -6,6 +6,7 @@
 */
 import { site, caseStudies, clientSites, experience } from "@/lib/data";
 import { getAllPosts, getPostMarkdown } from "@/lib/posts";
+import { businessEmail } from "@/lib/websites";
 
 export async function llmsSummary() {
   const posts = await getAllPosts();
@@ -46,7 +47,7 @@ export async function llmsSummary() {
 ## Work
 ${work}
 
-## Websites for businesses\nLabib also builds websites for small and medium businesses: business websites, booking sites, online stores, lead-generation pages, redesigns and monthly care. Fixed quotes; details, pricing and contact at ${site.url}/websites.\n\n## Client websites
+## Websites for businesses\nLabib also builds websites for small and medium businesses: business websites, booking sites, online stores, lead-generation pages, redesigns and monthly care. Fixed quotes; details and pricing at ${site.url}/websites, enquiries to ${businessEmail}.\n\n## Client websites
 ${clients}
 
 ## Experience

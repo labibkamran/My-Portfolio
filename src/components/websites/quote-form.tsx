@@ -5,15 +5,14 @@
   name, business and current site (optional), what they need and a message,
   then either "Send on WhatsApp" (opens a chat with the brief already typed,
   noting the ?ref= source if any) or "Email it instead" (opens their email
-  app with the brief addressed to site.email). Nothing is stored on the
+  app with the brief addressed to businessEmail). Nothing is stored on the
   site. Both paths check the required fields first and are tracked; the
   form then confirms where the brief went.
 */
 import { useRef, useState } from "react";
 import { ChevronDown, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { site } from "@/lib/data";
-import { needOptions, whatsappNumber } from "@/lib/websites";
+import { businessEmail, needOptions, whatsappNumber } from "@/lib/websites";
 import { getRef, track } from "@/lib/track";
 import { WhatsAppGlyph } from "@/components/websites/whatsapp-button";
 
@@ -64,7 +63,7 @@ export function QuoteForm() {
     const b = brief();
     if (!b) return;
     const subject = `Website quote: ${b.need}`;
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(b.text)}`;
+    window.location.href = `mailto:${businessEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(b.text)}`;
     track("quote_email", { need: b.need });
     setSent("email");
   }

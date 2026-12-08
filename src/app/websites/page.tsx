@@ -42,6 +42,7 @@ import { JsonLd, personId } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/data";
 import {
+  businessEmail,
   carePlan,
   faqs,
   hero,
@@ -486,8 +487,8 @@ function QuoteSection() {
             <WhatsAppButton placement="final" className="mt-8 h-14 px-7 text-base" />
             <p className="mt-5 text-sm text-muted-foreground">
               Prefer email?{" "}
-              <a href={`mailto:${site.email}`} className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
-                {site.email}
+              <a href={`mailto:${businessEmail}`} className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
+                {businessEmail}
               </a>
             </p>
           </div>
@@ -511,9 +512,9 @@ function Footer() {
         </div>
         <ul className="flex flex-col gap-2.5 text-sm">
           <li>
-            <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
+            <a href={`mailto:${businessEmail}`} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
               <Mail className="size-4 text-subtle" strokeWidth={1.5} />
-              {site.email}
+              {businessEmail}
             </a>
           </li>
           <li>
@@ -554,7 +555,7 @@ export default function WebsitesPage() {
               name: `${site.name}, Web Developer`,
               url,
               description,
-              email: site.email,
+              email: businessEmail,
               telephone: `+${whatsappNumber}`,
               areaServed: "Worldwide",
               address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },

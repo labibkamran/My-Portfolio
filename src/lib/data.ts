@@ -10,7 +10,7 @@ export const site = {
   description:
     "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye's LLM backend at NCAI and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
-  email: "hello@labibkamran.com",
+  email: "labibkamran18@gmail.com",
   githubUser: "labibkamran",
   github: "https://github.com/labibkamran",
   linkedin: "https://www.linkedin.com/in/labibkamran/",

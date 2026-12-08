@@ -1,12 +1,14 @@
 /*
   Content for /websites, the page for business owners who want a website.
   Edit copy, prices and terms here; the page reads everything from this file.
-  Prices are USD "from" amounts; while a price is null its card shows
+  businessEmail is the address this page and its quote form use (the home
+  page uses site.email). Prices are USD "from" amounts; while a price is null its card shows
   "Fixed quote" instead of a number. waLink builds the WhatsApp chat link
   with the message already typed; the page adds where the click came from
   (hero, floating, final) and any ?ref= tag so you can see each lead's source.
 */
 
+export const businessEmail = "hello@labibkamran.com";
 export const whatsappNumber = "923080002798";
 export const whatsappMessage = "Hi Labib, I'm interested in a website for my business";
 
