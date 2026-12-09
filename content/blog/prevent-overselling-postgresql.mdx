@@ -1,0 +1,155 @@
+---
+title: "Prevent Overselling in PostgreSQL Without SELECT FOR UPDATE"
+description: "Twenty buyers, one jersey left. How ArenaOS sells the last unit exactly once with a conditional UPDATE, a CHECK constraint and an idempotent order id."
+date: 2026-12-09
+category: Backend
+tags: [postgresql, concurrency, race-conditions, inventory, idempotency, system-design, nodejs, backend]
+cover: /blog/prevent-overselling-postgresql/cover.webp
+coverAlt: "Twenty buyers race for one unit; a conditional UPDATE with WHERE stock >= 1 lets one order through, the other 19 get 409 OUT_OF_STOCK, and stock goes from 1 to 0"
+---
+
+Twenty people tap "Buy" on the last jersey in the same second. One of them should get it. The other nineteen should get a clear "out of stock", and stock should end at zero, not minus nineteen.
+
+ArenaOS, the self-hosted sports-league platform I built, has a merch store, and that exact race is one of its tests. It passes with 1 order, 19 `409 OUT_OF_STOCK` responses and stock 0. The checkout code has no `SELECT ... FOR UPDATE`, no Redis lock and no mutex. One conditional `UPDATE` and a `CHECK` constraint do the work.
+
+This post is for a backend engineer building a checkout for the first time. It shows the bug, the one statement that fixes it, why PostgreSQL makes that statement safe, how retries stay safe, and where I still take explicit locks.
+
+## Why read-then-write checkout code oversells
+
+The first version most people write looks like this:
+
+```ts
+const { rows } = await db.query("SELECT stock FROM variants WHERE variant_id = $1", [id]);
+if (rows[0].stock < 1) throw new OutOfStock();
+// ...price the cart, validate the discount code...
+await db.query("UPDATE variants SET stock = $2 WHERE variant_id = $1", [id, rows[0].stock - 1]);
+```
+
+Every buyer reads `stock = 1`, every buyer passes the check, and every buyer writes `0`. I measured it on PostgreSQL 16: 20 concurrent buyers, one unit, 20 runs, with a 5 ms gap between the read and the write to stand in for pricing. This version sold the last jersey 20 times in every run, and stock still read 0 at the end. Nothing errors, so nothing in your logs tells you.
+
+| Strategy (20 buyers, 1 unit, 20 runs) | Sold per run | The 19 others get | Stock after |
+| --- | --- | --- | --- |
+| Read, check, write the computed value | 20 | a success | 0 |
+| Read, check, `stock = stock - 1` with `CHECK (stock >= 0)` | 1 | a constraint error (500) | 0 |
+| Conditional `UPDATE ... WHERE stock >= 1` | 1 | a clean 409 | 0 |
+
+The middle row is worth a look. A relative decrement plus a `CHECK` constraint stops the oversell, because the database refuses to go below zero. But the 19 losers hit a constraint violation (`23514`), which most apps turn into a 500. The inventory is right and the API is wrong.
+
+## The conditional UPDATE that sells the last unit once
+
+ArenaOS puts the stock check inside the write:
+
+```sql
+UPDATE variants
+SET stock = stock - $2, reserved = reserved + $2
+WHERE variant_id = $1 AND stock >= $2;
+```
+
+If the row still has enough stock, the update applies and reports one row changed. If not, it matches nothing and reports zero, and the service turns that into a 409:
+
+```ts
+const reserved = await client.query(
+  "UPDATE variants SET stock = stock - $2, reserved = reserved + $2 WHERE variant_id = $1 AND stock >= $2",
+  [item.variant_id, item.quantity],
+);
+if (reserved.rowCount === 0) {
+  throw new ApiError(409, "OUT_OF_STOCK", `Variant ${item.variant_id} has no stock left.`, { variant_id: item.variant_id });
+}
+```
+
+The schema backs it up:
+
+```sql
+stock    INTEGER NOT NULL CHECK (stock >= 0),
+reserved INTEGER NOT NULL DEFAULT 0 CHECK (reserved >= 0)
+```
+
+The `WHERE` clause gives the clean 409. The `CHECK` is the backstop: if a later code path forgets the condition, PostgreSQL rejects the write instead of letting stock go negative.
+
+## Why it's safe under READ COMMITTED
+
+"No locking code" doesn't mean no locks. An `UPDATE` locks the row it changes, and PostgreSQL takes that lock for you.
+
+The PostgreSQL docs on [transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html) describe what happens at the default READ COMMITTED level. When a second `UPDATE` finds a row that another transaction is changing, it waits for that transaction to commit or roll back. If it commits, PostgreSQL re-evaluates the `WHERE` clause against the new version of the row.
+
+<Figure
+  src="/blog/prevent-overselling-postgresql/race.webp"
+  alt="Timeline: buyer 1 runs UPDATE WHERE stock >= 1, locks the row and commits with stock 0; buyers 2 to 20 wait on the row lock, re-check and find stock 0, update 0 rows and get a 409"
+  width="1344"
+  height="756"
+  caption="The other nineteen wait on the row lock, then re-check the WHERE clause against the committed row."
+/>
+
+So in the race, one buyer's `UPDATE` takes the row and sets stock to 0. The other nineteen wait. Each one then re-checks `stock >= 1` against the committed row, finds 0, and updates nothing. The buyers queue on one row for the length of one statement, and none of that queueing is code you wrote.
+
+## Reserve first, then pay outside the transaction
+
+The ArenaOS store has a mock payment gateway that can approve a payment, decline it or fail the capture, so checkout can't just decrement stock and stop. It runs in three steps:
+
+1. **Reserve.** In a short transaction, move the quantity from `stock` to `reserved` with the conditional update. Multi-item carts update rows in `variant_id` order, so two carts holding the same items can't deadlock each other.
+2. **Pay.** Call the payment gateway after that transaction commits. No row lock is held while the network call runs.
+3. **Settle.** On success, take the quantity out of `reserved`, because it's sold. On a decline or a failed capture, put it back into `stock`.
+
+<Figure
+  src="/blog/prevent-overselling-postgresql/checkout-flow.webp"
+  alt="Three steps: reserve moves one unit from stock to reserved in a short transaction; pay calls the payment gateway with no lock held; settle either removes it from reserved as sold or returns it to stock on a decline or failure"
+  width="1344"
+  height="756"
+  caption="The row lock lasts one short transaction. The payment call happens after it commits."
+/>
+
+The common alternative is a `SELECT ... FOR UPDATE` held across the payment call. It works, but every other buyer of that item then waits on a third-party API, and a slow gateway becomes a queue on your busiest row.
+
+## Make retries safe with a client-supplied order id
+
+A phone that switches from Wi-Fi to mobile data in the middle of checkout can send the same request twice. Without protection, the retry buys a second jersey.
+
+In ArenaOS the client generates the `order_id`, and it's the primary key of `orders`. The table stores a canonical form of the request body (`request_key`) and the full response:
+
+- **Same `order_id`, same body:** return the stored response with a 200, same receipt signature, and reserve nothing.
+- **Same `order_id`, different body:** `409 DUPLICATE_ORDER_ID`. Reusing an id with a new body is a client bug, and the API says so.
+- **Two copies at the same moment:** both pass the lookup and reserve, one `INSERT` wins, and the other gets a unique violation (`23505`). That copy releases its reservation and returns the stored order, so the client still sees one purchase.
+
+The primary key does the deduplication. There's no separate idempotency service and no cache with a TTL to keep in sync.
+
+## How I tested the last-unit race
+
+The integration suite runs against a real PostgreSQL database. The race test is short:
+
+```ts
+it("sells the last unit to exactly one of 20 concurrent buyers", async () => {
+  const responses = await Promise.all(Array.from({ length: 20 }, (_, i) => post("/audit/v1/checkout", order(`ord-${i}`))));
+  expect(responses.filter((r) => r.status === 201)).toHaveLength(1);
+  expect(responses.filter((r) => r.status === 409 && r.body.error.code === "OUT_OF_STOCK")).toHaveLength(19);
+  expect((await api.get("/audit/v1/inventory/var-jersey-001-M")).body).toEqual({ variant_id: "var-jersey-001-M", stock: 0, reserved: 0 });
+});
+```
+
+It asserts the three things that matter: exactly one success, nineteen `OUT_OF_STOCK` errors, and an end state with nothing oversold and nothing left in `reserved`. A second test covers the replay, the duplicate-id conflict, a declined card and a failed capture, and checks that stock is back to 1 after both failures.
+
+Run something like this against your own checkout before you trust it. `Promise.all` over twenty requests is a few lines and finds this bug in seconds.
+
+## When I still take an explicit lock
+
+The conditional update works because the whole rule, "stock must not go below zero", lives in one row and fits in one `WHERE` clause. ArenaOS has rules that don't fit, and there it locks:
+
+- **Merging a guest's cart into their account** checks the quantity already in the cart plus the new quantity against stock. That decision reads two tables, so the variant row is locked with `SELECT ... FOR UPDATE OF v` first.
+- **Order status changes, including refunds,** lock the order row with `FOR UPDATE`, so two refund requests can't both see "paid".
+- **Roster changes** enforce squad-size and position rules across many rows and number their audit entries. They take a transaction-scoped advisory lock (`pg_advisory_xact_lock`) so changes apply one at a time.
+- **Live co-stream sessions** take a per-session advisory lock for the same reason.
+
+My rule: if the invariant fits in one row and one `WHERE`, write a conditional `UPDATE` and add a `CHECK` as the backstop. If the decision needs a read across several rows, or a computed value like the next sequence number, lock the smallest thing that covers it and keep the transaction short.
+
+## What I'd add before taking real payments
+
+ArenaOS hasn't taken real money; its payment gateway is a mock. Two gaps matter before it does. If the process crashes between reserve and settle, those units stay in `reserved` and nothing returns them to `stock`, so a production store needs a reservation timestamp and a job that releases expired ones. And with one unit left, a duplicate copy of an order can reach the reservation step after the original has taken the unit, so it gets `OUT_OF_STOCK` instead of the stored order. Checking for an in-flight order id before reserving would close that. Neither fix touches the conditional update.
+
+The code, the architecture decisions and the test reports are in the [ArenaOS repository](https://github.com/labibkamran/ArenaOS). The rest of what I build is in [my work](/#case-studies).
+
+## Sources
+
+- PostgreSQL documentation, [Transaction Isolation: Read Committed](https://www.postgresql.org/docs/current/transaction-iso.html)
+- PostgreSQL documentation, [Constraints: Check Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+- ArenaOS, [checkout service, schema and integration tests](https://github.com/labibkamran/ArenaOS)
+
+The three-strategy numbers come from my own script against PostgreSQL 16: 20 concurrent connections, one unit, 20 runs per strategy. The ArenaOS race and replay tests also pass against PostgreSQL 16.
