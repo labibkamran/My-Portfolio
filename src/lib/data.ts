@@ -8,9 +8,10 @@ export const site = {
   role: "DevOps & Full-Stack Engineer",
   tagline: "I ship AI systems to production",
   description:
-    "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye's LLM backend at NCAI and run Kubernetes on Google Cloud.",
+    "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye end to end at NCAI and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran18@gmail.com",
+  photo: "/labib-kamran.webp",
   githubUser: "labibkamran",
   github: "https://github.com/labibkamran",
   linkedin: "https://www.linkedin.com/in/labibkamran/",
@@ -37,6 +38,8 @@ export type CaseStudy = {
   built: string[];
   outcomes: string[];
   link?: { href: string; label: string };
+  /** Path of a blog post about this project, shown in the detail dialog. */
+  post?: string;
   status?: { label: string; tone: "live" | "building" };
 };
 
@@ -64,6 +67,7 @@ export const caseStudies: CaseStudy[] = [
       href: "https://www.dawn.com/news/2010341",
       label: "Read the Dawn coverage",
     },
+    post: "/blog/nab-eye-ai-investigation-system",
     status: { label: "In production", tone: "live" },
   },
   {
@@ -291,7 +295,7 @@ export const experience: Experience[] = [
     role: "Software Engineer",
     org: "National Center of Artificial Intelligence (NCAI) · Pakistan",
     points: [
-      "Build the backend and LLM layer of NAB Eye, the AI investigation system the National Accountability Bureau uses, running on local GPUs inside the bureau's network.",
+      "Build NAB Eye end to end, from the LLM backend and infrastructure to the officer portal. It's the AI investigation system the National Accountability Bureau uses, running on local GPUs inside the bureau's network.",
       "Own the codebase and release process, and integrate the team's work into one platform that runs end to end.",
     ],
   },

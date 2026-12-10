@@ -1,11 +1,12 @@
 /*
-  About: two columns on desktop. Left: label, statement heading and the bio
-  (its first sentence matches the LinkedIn About, so assistants connect the
-  two). Right: the three working principles stacked as icon rows, each
-  backed by a real example. Stacks into one column on smaller screens.
+  About: two columns on desktop. Left: label, statement heading, the bio (its
+  first sentence matches the LinkedIn About, so assistants connect the two),
+  then a headshot with name, role and location. Right: the three working
+  principles stacked as icon rows, each backed by a real example. Stacks into one column on smaller screens.
 */
 import { Crosshair, Gauge, Layers, UserRound, type LucideIcon } from "lucide-react";
 import { Section, SectionLabel } from "@/components/section-heading";
+import { site } from "@/lib/data";
 
 const principles: { icon: LucideIcon; title: string; text: string }[] = [
   {
@@ -35,11 +36,27 @@ export function About() {
             From a rough idea to running in production
           </h2>
           <p className="mt-8 max-w-[56ch] text-lg leading-[1.7] text-muted-foreground">
-            I&apos;m <span className="text-foreground">Labib Kamran</span>, a DevOps and full-stack engineer. I build the backend and LLM layer of NAB Eye at NCAI, own cloud infrastructure at
+            I&apos;m <span className="text-foreground">Labib Kamran</span>, a DevOps and full-stack engineer. I build NAB Eye at NCAI end to end, from the LLM backend and infrastructure to the portal, own cloud infrastructure at
             PlutoSec, and take freelance work for international clients. Go is my backend language, and Kubernetes
             on Google Cloud is where my services run. I&apos;ve been shipping production software
             since 2024 and finish my BS in Computer Science at NUST in 2027.
           </p>
+          <div className="mt-8 flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 640px WebP from public/ */}
+            <img
+              src={site.photo}
+              alt={`${site.name}, ${site.role}`}
+              width={80}
+              height={80}
+              loading="lazy"
+              className="size-20 flex-none rounded-[20px] border border-border object-cover"
+            />
+            <p className="text-sm leading-snug">
+              <span className="block font-heading text-lg font-medium text-foreground">{site.name}</span>
+              <span className="block text-muted-foreground">{site.role}</span>
+              <span className="block text-subtle">{site.location}</span>
+            </p>
+          </div>
         </div>
         <ul className="flex flex-col gap-4">
           {principles.map((p) => {

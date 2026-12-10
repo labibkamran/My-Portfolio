@@ -5,11 +5,13 @@
   platform and ArenaOS span the full row with their visual beside the text. Each card shows
   its picture from work-visuals.tsx and one line of text; a cursor-follow
   spotlight answers hover. The whole card opens the detail dialog (overview,
-  what was built, outcomes, link). Client websites have their own section
+  what was built, outcomes, a link to the blog post when there is one, and
+  any outside link). Client websites have their own section
   (clients.tsx).
 */
 import type { PointerEvent } from "react";
-import { ArrowUpRight, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -96,16 +98,29 @@ function CaseStudyCard({ cs }: { cs: CaseStudy }) {
         <div className="mt-8 flex flex-col gap-8">
           <DetailList label="What I built" items={cs.built} />
           <DetailList label="Outcomes" items={cs.outcomes} />
-          {cs.link && (
-            <a
-              href={cs.link.href}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary hover:text-primary/80"
-            >
-              {cs.link.label}
-              <ArrowUpRight className="size-4" strokeWidth={1.5} />
-            </a>
+          {(cs.post || cs.link) && (
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              {cs.post && (
+                <Link
+                  href={cs.post}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80"
+                >
+                  Read the full write-up
+                  <ArrowRight className="size-4" strokeWidth={1.5} />
+                </Link>
+              )}
+              {cs.link && (
+                <a
+                  href={cs.link.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80"
+                >
+                  {cs.link.label}
+                  <ArrowUpRight className="size-4" strokeWidth={1.5} />
+                </a>
+              )}
+            </div>
           )}
           <ul className="flex flex-wrap gap-2 border-t border-border pt-6">
             {cs.stack.map((t) => (

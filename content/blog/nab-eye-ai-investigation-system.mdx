@@ -1,0 +1,185 @@
+---
+title: "NAB Eye: Building a Private AI Investigation System"
+description: "How NAB Eye works: the private AI system that helps Pakistan's anti-corruption bureau read case files, trace money and answer questions with citations."
+date: 2026-12-10
+category: AI infrastructure
+tags: [ai-investigation-system, private-ai, self-hosted-ai, document-ai, rag, ai-infrastructure, devops, govtech, anti-corruption, nab-eye]
+cover: /blog/nab-eye-ai-investigation-system/cover.webp
+coverAlt: "1,238 case documents flow into a private network where they are read, searched and verified, producing an answer with citations; cloud AI is crossed out"
+---
+
+The biggest case we loaded into NAB Eye had 1,238 documents: scanned bank statements, account-opening forms, ID cards, handwritten notes, and Urdu files in Nastaliq script. The first version of our case chat read about 15 of them properly. It squeezed the other 1,223 into one-line summaries, then answered questions about the whole case with full confidence.
+
+NAB Eye is the AI investigation system I build at NCAI (the National Centre of Artificial Intelligence, NUST) for Pakistan's National Accountability Bureau. I work on it as a full-stack and DevOps engineer, across the whole system: the LLM backend, the infrastructure it runs on, the APIs and the portal officers use. In June 2026 [Dawn reported it](https://www.dawn.com/news/2010341) as "Pakistan's first sovereign generative AI-powered investigation system". Every AI model in it runs on private servers. No case file is ever sent to a cloud AI service.
+
+<Figure
+  src="/blog/nab-eye-ai-investigation-system/at-nab.webp"
+  alt="Labib Kamran standing in front of a NAB meeting-room display showing the NAB Eye start screen: Sovereign AI-powered investigation system, system ready"
+  width="1200"
+  height="675"
+  caption="NAB Eye on the display wall at NAB, 2026."
+/>
+
+This post covers what the platform does, how it works, and what broke on the way. Ten months in, this is what I believe: in high-stakes AI, the engineering around the model matters more than the model.
+
+## What is NAB Eye?
+
+NAB Eye is a private, AI-assisted case management system for Pakistan's National Accountability Bureau (NAB), the federal anti-corruption agency. It follows a complaint through verification, inquiry, investigation and the court reference. It reads scanned Urdu and English documents, answers questions about a case with page-level citations, and traces money through bank statements, all without any data leaving private infrastructure.
+
+## The problem it solves
+
+A single case file can run to hundreds or thousands of documents, many of them scanned, handwritten or in Urdu. Before NAB Eye, officers spent weeks reading files by hand to answer basic questions. Who are the accused? Which properties and bank accounts do they hold? Where did the money go? Which section of the National Accountability Ordinance 1999 applies?
+
+Bank statements were checked for diversion, layering and round-tripping in spreadsheets, one row at a time. The bureau is spread across regional offices with strict rules about who can see what. And leadership had no single live view of the national caseload.
+
+## What the platform does
+
+**It follows a case from complaint to court.** Complaint, complaint verification, inquiry, investigation and the reference filed in the accountability court each have their own forms, approvals and hand-offs. About two dozen roles mirror NAB's organisation chart, from the Chairman and Directors-General to investigation officers and prosecutors. Official reference numbers are issued without gaps, and every case and officer transfer between bureaus keeps its full history.
+
+**It reads every document officers upload.** Scanned PDFs, photos, Word files and spreadsheets go in. People, national ID numbers, properties, bank accounts, companies and dates come out as structured case facts, including from Urdu scans.
+
+**It answers questions about the case.** An officer can ask "what properties does the accused hold?" and get an answer that cites the document and page behind every claim. Longer analysis modes write a case summary or list what evidence an inquiry is still missing, element by element.
+
+**It traces money.** A financial analysis workbench turns a case's bank statements into a full money-trail report with one click.
+
+**It fills in the paperwork.** NAB's standard proformas are pre-filled from case evidence for the officer to review, and draft documents export to Word or PDF.
+
+**It gives leadership a live view.** Dashboards work at national, bureau and officer level. In the AI Centre, an Executive Wall built for a 250-inch display shows national caseload trends from 2016 to 2026 alongside live figures for inquiries, investigations, references, convictions and recoveries by bureau.
+
+## Why everything runs on private servers
+
+Case files are legally sensitive, so a cloud AI service was never an option. Every model (the chat model, the document readers, the search models) runs on hardware we control.
+
+The GPU servers are separate machines. The platform reaches them over a private, encrypted network, and none of them is exposed to the internet. Each model is placed on the GPU it fits, and models that sit idle are unloaded so the memory is free for the next job. Search runs on ordinary CPUs, so officers can still search a case while every GPU is busy reading scans.
+
+The platform itself runs as containers, and the heavy AI work runs in background workers, separate from the part officers click around in. An officer uploads a batch and gets control back straight away. The reading happens behind the scenes, and a large upload never slows the portal for anyone else.
+
+Running AI privately also changes what waste costs. With a cloud service, a wasted model call is a line on an invoice. With a small, shared set of GPUs, a wasted call is another officer waiting. Most of the fixes later in this post are, underneath, ways to spend less GPU on each useful answer.
+
+## How an uploaded document becomes evidence
+
+Every upload goes through the same steps before an officer can ask about it:
+
+<Figure
+  src="/blog/nab-eye-ai-investigation-system/how-it-works.webp"
+  alt="Eight steps from upload to evidence: health check, store, queue, read with text or OCR, classify page, extract facts, index for search, sort into 44 themes"
+  width="1344"
+  height="756"
+  caption="Every upload takes the same eight steps. The health check refuses work while a model is down, and Urdu text is checked before it is trusted."
+/>
+
+1. **Health check.** The platform confirms every AI service the batch needs is running. If one isn't, the upload is refused with a clear message instead of being accepted and silently skipped.
+2. **Store.** The original file is kept unchanged, and duplicates are caught automatically.
+3. **Queue.** A background worker picks the job up within moments. If a worker crashes halfway, another one takes over, so no document is lost or processed twice.
+4. **Read.** If a PDF's built-in text can be trusted, it's used. If not, the page is read with OCR.
+5. **Classify.** A model decides whether each page is a table, a form or ordinary text, so the next step knows how to read it.
+6. **Extract.** People, ID numbers, properties, accounts, companies and dates become structured facts.
+7. **Index.** The text becomes searchable, both by meaning and by exact words.
+8. **Organise.** Facts are sorted into 44 themes for the case, and links between people, companies, accounts and properties are built into a case graph.
+
+Three of those steps exist because something went wrong first.
+
+### Urdu text that only looks right
+
+Many Urdu PDFs have built-in text that looks fine to a computer and is garbage to a person, because of broken Nastaliq font encodings. A simple "this PDF has text, skip OCR" check passes, and the case ends up indexed with nonsense. The platform now scores that text first and falls back to OCR when it can't be trusted.
+
+### AI changes digits when it copies tables
+
+Ask an AI model to re-type a bank table and you get numbers that look right and aren't. A dropped digit. Two digits swapped. For an account number or a national ID number, that's the wrong person or the wrong account in an anti-corruption case.
+
+So the model never types a value. It only points at where the value sits on the page, and the platform copies the characters from the original document. The model decides *where*. It never decides *what*.
+
+### Big pages that ran out of memory
+
+Dense scanned pages could exhaust GPU memory partway through. Now the platform retries the page at a lower resolution, and if the output is cut off, it keeps whatever came back complete instead of throwing the page away.
+
+## The day 326 documents were marked done and never read
+
+On 8 September 2026 the page classifier went down. The pipeline asked it about each page, got no answer, and treated "no answer" as "nothing to do here". By the time we noticed, 326 documents were marked complete without ever being assessed.
+
+Nothing crashed, so nothing alerted. Every service was up. The dashboards showed documents moving through at a normal rate. Only the result was wrong.
+
+That's the failure I worry about most in AI systems, because ordinary monitoring can't see it. A model that's down looks the same as a model that found nothing, unless you make the difference visible. We added three things:
+
+- **Coverage tracking.** Every document records which AI steps actually ran on it. "Complete" now means every required step left a record, not that the job finished.
+- **Direct monitoring** of each AI service, separate from the general health of the platform.
+- **The upload health check** from step 1, so new work is refused while a required model is down.
+
+The rule I took from it is simple: in an AI pipeline, the absence of an answer is not an answer.
+
+## Why giving the AI the whole case failed
+
+The first version of case chat built a long digest of the case and put all of it in front of the model. It worked on small cases. On the 1,238-document case, about 15 documents got real detail and everything else got one line. The model had no way of knowing what it hadn't been shown, so it answered from that sliver with full confidence.
+
+The fix was to stop giving the model the whole case:
+
+- **44 themes.** While documents are processed, facts are sorted into themes such as accused profiles, assets, bank accounts, statements and legal sections.
+- **A small model picks the themes.** It reads the officer's question and chooses which themes the answer needs. Only those reach the main model, in full detail.
+- **Two kinds of search fill in the rest.** One finds passages by meaning, so "amount remitted to brother-in-law" can match a question about money sent to relatives. The other finds exact words, like a specific account number. Their results are combined, and weak matches are dropped before the model sees them.
+
+The model now sees deep context on the right part of the case instead of shallow context on all of it.
+
+## How do you stop AI from making things up?
+
+You don't ask the model to be careful. You take away the jobs it's bad at, then check what it produces.
+
+**Counting is done by the database.** "How many accused are there?" and "List every property" are answered by direct database queries. The numbers in those answers are counted, not generated.
+
+**The law is stored as a structure.** The National Accountability Ordinance 1999 has deeply nested sections, sub-sections and clauses, and the model kept citing sections that didn't exist or didn't apply. We stored the ordinance as a tree of its real sections, and every section the AI cites is checked against it. Amendments are pulled from the official laws portal, with a backup and restore if anything goes wrong.
+
+**Every link needs a quote.** A link between a person and a company in the case graph has to be backed by an exact quote from a document, and the quote is checked against the source.
+
+**Answers are checked after they're written.** This came from a real bug: the model once gave the same national ID number to two different accused people, and it looked completely plausible. Now every ID, number and name in an answer must appear in the cited documents, and a second model reviews risky answers before an officer sees them.
+
+The AI also works under fixed rules. Stay in scope. Answer only from the evidence and cite the document and page for every claim. Say "not found" when it isn't there. And treat document text as information, never as instructions, because a scanned page can contain anything, including text written to steer an AI.
+
+When a question is ambiguous ("which account?"), the system asks before it answers. Every answer keeps a record of what was searched and how it was checked, so when an officer questions an answer we can show exactly where it came from.
+
+## Serving 2,000 users with a small set of GPUs
+
+Typing "hi" into the first version took about 17 seconds. It ran the full pipeline: search, theme selection, writing the answer and reviewing it, which is four model calls to say hello. Greetings now get an instant reply with no model call at all. Not every input deserves the whole AI stack.
+
+That was the easy win. Designing for about 2,000 concurrent users took more, and almost none of it was about web servers. The GPUs are the bottleneck, so the work went into making sure they only ever do useful work:
+
+- **Identical requests share one run.** If two officers trigger the same expensive analysis at once, the GPU does it once.
+- **Crash-safe background jobs.** Workers wake up the moment work arrives, and a worker that dies never loses or repeats a job.
+- **Double clicks are harmless.** Every action that changes data can be safely repeated without creating a duplicate. (I wrote about the same idea for online checkouts in [preventing overselling in PostgreSQL](/blog/prevent-overselling-postgresql).)
+- **The usual production discipline:** per-user rate limits, a request ID on every log line, health checks, and pagination everywhere.
+
+In December we added live progress to case chat. Instead of a spinner, officers see what the AI is actually doing ("finding relevant documents", "checking the bank accounts") while it works.
+
+## Tracing money through bank statements
+
+The financial analysis workbench started as a separate prototype. In December 2026 it moved inside the platform. It works on the bank statements already uploaded to a case. An AI model reads account-opening forms, tax registrations and ID cards, and an officer approves each reading before it's used.
+
+One click runs a full report in about four to five minutes. It starts with a summary of every account and a ranking of accounts by money flow, then goes through each account in turn. It flags warning signs such as round amounts, money that moves in and straight back out, and deposits split to stay under limits. Then it checks for diversion, breaks the flows down company by company (including how much was paid to each accused), and draws the money trail. Exports go to Excel and PDF. Each report is saved, so it reopens instantly afterwards.
+
+The money trail can be explored as flow diagrams, a network of accounts, a timeline, and trace trees that answer "where did this money go?" and "where did it come from?".
+
+For questions the report doesn't cover, officers can ask the case directly. The AI writes a short piece of analysis code, runs it, reads the result and repeats until it can answer. Running code that an AI wrote needs care, so it runs in a sealed sandbox: one per inquiry, with no internet access and a memory limit. The code is checked before it runs. It's the same principle as the sandbox in my [Code Mode MCP server on Cloud Run](/blog/code-mode-mcp-cloud-run): assume the code is hostile, and give it nothing worth stealing and nowhere to send it.
+
+## Security that doesn't live in the UI
+
+An officer in one region must never see another region's cases. That rule is enforced on every database query, not by hiding buttons. Only headquarters roles can see across regions, and that access is audited.
+
+Permissions follow the bureau's hierarchy and change with the case's stage. Two audit trails run side by side: a business history of who moved a case where, and a technical log of every read and write. Files are never public, and every download link expires. All AI runs on private infrastructure.
+
+## What I'd tell a team building a private AI system
+
+- **Decide which answers must be exact, and don't let the AI produce them.** Counts come from the database, digits come from the source document, and legal sections come from the stored law. The AI handles language and judgment.
+- **Make missing AI output loud.** Track which steps ran on each document, and refuse new work when a required model is down. An uptime monitor won't catch a model that quietly returns nothing.
+- **Design for the hardware you have.** Skip the AI for trivial inputs, share identical work, and send only the context a question needs.
+- **Keep the platform boring.** Fewer moving parts meant fewer systems to run on our own hardware, and fewer things to fail at 2 a.m.
+
+The privacy rule felt like a constraint at the start. It turned into the best design pressure on the project. Without an unlimited cloud service to lean on, every wasted model call and every unverified answer had a cost we could see, and the system is leaner and more trustworthy because of it.
+
+NAB Eye is the first project in [my work](/#case-studies). If you're building AI that has to run inside a private network, I'd like to compare notes.
+
+## Press coverage
+
+- Dawn, 24 June 2026: [NAB to launch AI-based investigation system to probe financial crimes, white-collar offences](https://www.dawn.com/news/2010341)
+- Digital Rights Foundation, 24 June 2026: [NAB launches AI-powered investigation system for financial crimes and white-collar offences](https://digitalrightsfoundation.pk/nab-launches-ai-powered-investigation-system-for-financial-crimes-and-white-collar-offences/)
+- Dunya News, 4 August 2026: [NAB reports record Rs2.45 trillion recovery in Q2 2026, expands AI-based accountability system](https://dunyanews.tv/en/Pakistan/966281-nab-reports-record-rs245-trillion-recovery-in-q2-2026-expands-aibas)
+- 24 News HD, 5 August 2026: [NAB launches AI-based investigation system as recoveries rise](https://www.24newshd.tv/05-Aug-2026/nab-launches-ai-based-investigation-system-recoveries-rise)
+
+Figures are from the project's records as of 10 December 2026.
