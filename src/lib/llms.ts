@@ -35,7 +35,7 @@ export async function llmsSummary() {
 
   const body = `# ${site.name}
 
-> ${site.name} is a ${site.role} based in ${site.location}. He builds the backend and LLM layer of NAB Eye at NCAI, the AI investigation system Pakistan's National Accountability Bureau runs inside its own network. He writes backend services in Go (Golang), his primary backend language, runs infrastructure on Kubernetes and Google Cloud, owns cloud infrastructure part-time at PlutoSec (Toronto, remote), where he cut cloud costs by 50%, takes freelance work for international clients (100% Job Success on Upwork), and is building mcpwarden, an MCP security scanner in Go.
+> ${site.name} is a ${site.role} based in ${site.location}. He builds NAB Eye end to end at NCAI (LLM backend, infrastructure and portal), the AI investigation system Pakistan's National Accountability Bureau runs inside its own network. He writes backend services in Go (Golang), his primary backend language, runs infrastructure on Kubernetes and Google Cloud, owns cloud infrastructure part-time at PlutoSec (Toronto, remote), where he cut cloud costs by 50%, takes freelance work for international clients (100% Job Success on Upwork), and is building mcpwarden, an MCP security scanner in Go.
 
 ## Key facts
 - Current roles: Software Engineer at the National Center of Artificial Intelligence (NCAI), Pakistan, building NAB Eye; Senior Software Engineer at PlutoSec (Toronto, part-time, remote); freelance on Upwork.

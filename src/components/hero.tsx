@@ -85,7 +85,7 @@ export function Hero() {
               {site.tagline}
             </p>
             <p className="mt-4 max-w-[36rem] text-lg leading-[1.6] text-muted-foreground">
-              I build the backend and LLM layer of <strong className="font-medium text-foreground">NAB Eye</strong>,
+              I build <strong className="font-medium text-foreground">NAB Eye</strong> end to end,
               the AI investigation system Pakistan&apos;s National Accountability Bureau runs inside its own network.
               I write backend services in <strong className="font-medium text-foreground">Go</strong>, including
               mcpwarden, an <strong className="font-medium text-foreground">MCP security scanner</strong>, and run{" "}

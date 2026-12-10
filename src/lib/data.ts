@@ -8,9 +8,10 @@ export const site = {
   role: "DevOps & Full-Stack Engineer",
   tagline: "I ship AI systems to production",
   description:
-    "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye's LLM backend at NCAI and run Kubernetes on Google Cloud.",
+    "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye end to end at NCAI and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran18@gmail.com",
+  photo: "/labib-kamran.webp",
   githubUser: "labibkamran",
   github: "https://github.com/labibkamran",
   linkedin: "https://www.linkedin.com/in/labibkamran/",
@@ -291,7 +292,7 @@ export const experience: Experience[] = [
     role: "Software Engineer",
     org: "National Center of Artificial Intelligence (NCAI) · Pakistan",
     points: [
-      "Build the backend and LLM layer of NAB Eye, the AI investigation system the National Accountability Bureau uses, running on local GPUs inside the bureau's network.",
+      "Build NAB Eye end to end, from the LLM backend and infrastructure to the officer portal. It's the AI investigation system the National Accountability Bureau uses, running on local GPUs inside the bureau's network.",
       "Own the codebase and release process, and integrate the team's work into one platform that runs end to end.",
     ],
   },

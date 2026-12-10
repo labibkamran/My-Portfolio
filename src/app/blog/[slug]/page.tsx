@@ -140,8 +140,21 @@ export default async function PostPage({ params }: Props) {
           </article>
 
           <section aria-label="About the author" className="mt-20 rounded-[24px] border border-border bg-card p-7">
-            <p className="text-sm text-subtle">Written by</p>
-            <p className="mt-2 font-heading text-xl font-medium text-foreground">{site.name}</p>
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 640px WebP from public/ */}
+              <img
+                src={site.photo}
+                alt={`${site.name}, ${site.role}`}
+                width={64}
+                height={64}
+                loading="lazy"
+                className="size-16 flex-none rounded-full border border-border object-cover"
+              />
+              <div>
+                <p className="text-sm text-subtle">Written by</p>
+                <p className="mt-0.5 font-heading text-xl font-medium text-foreground">{site.name}</p>
+              </div>
+            </div>
             <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{site.description}</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {[

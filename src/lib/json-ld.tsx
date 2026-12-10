@@ -12,6 +12,7 @@ export const person = {
   "@id": personId,
   name: site.name,
   url: site.url,
+  image: `${site.url}${site.photo}`,
   jobTitle: site.role,
   description: site.description,
   email: `mailto:${site.email}`,
