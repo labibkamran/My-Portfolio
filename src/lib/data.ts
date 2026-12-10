@@ -38,6 +38,8 @@ export type CaseStudy = {
   built: string[];
   outcomes: string[];
   link?: { href: string; label: string };
+  /** Path of a blog post about this project, shown in the detail dialog. */
+  post?: string;
   status?: { label: string; tone: "live" | "building" };
 };
 
@@ -65,6 +67,7 @@ export const caseStudies: CaseStudy[] = [
       href: "https://www.dawn.com/news/2010341",
       label: "Read the Dawn coverage",
     },
+    post: "/blog/nab-eye-ai-investigation-system",
     status: { label: "In production", tone: "live" },
   },
   {
