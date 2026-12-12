@@ -24,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: `${site.name}'s Blog: Engineering, AI and Business` },
     description,
     alternates: { canonical: "/blog", types: rssFeed },
-    openGraph: { title: `Blog · ${site.name}`, description, url: "/blog", type: "website" },
+    openGraph: { title: `Blog · ${site.name}`, description, url: "/blog", siteName: site.name, locale: "en_US", type: "website" },
+    twitter: { card: "summary_large_image", title: `Blog · ${site.name}`, description },
     ...(posts.length ? {} : { robots: { index: false, follow: true } }),
   };
 }
