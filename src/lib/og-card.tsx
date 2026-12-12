@@ -1,10 +1,23 @@
 /*
-  Shared 1200x630 social card used by the site Open Graph image.
+  Shared 1200x630 social card used by the site Open Graph images, plus the
+  logo mark (the same path as components/logo.tsx) for the generated
+  favicon and Apple touch icon.
 */
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/data";
 
 export const ogSize = { width: 1200, height: 630 };
+
+export function logoMark(width: number) {
+  return (
+    <svg width={width} height={Math.round((width * 1408) / 1922)} viewBox="112 176 1922 1408">
+      <path
+        fill="#F07A3A"
+        d="M112 224H240C322 224 368 270 368 352V1100C368 1222 426 1280 545 1280H1215V1536H476C234 1536 112 1418 112 1180ZM1672 176H2034L1237 880L2034 1584H1672L982 974C949 945 936 914 936 880C936 846 949 815 982 786Z"
+      />
+    </svg>
+  );
+}
 
 export function ogCard({ eyebrow, title, footer }: { eyebrow: string; title: string; footer: string }) {
   return new ImageResponse(
@@ -23,23 +36,7 @@ export function ogCard({ eyebrow, title, footer }: { eyebrow: string; title: str
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 64,
-              height: 64,
-              borderRadius: 16,
-              border: "1px solid rgba(255,255,255,0.16)",
-              background: "rgba(255,255,255,0.06)",
-              color: "#e9b44c",
-              fontSize: 26,
-              fontWeight: 700,
-            }}
-          >
-            LK
-          </div>
+          {logoMark(72)}
           <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: "#e9b44c" }}>
             {eyebrow}
           </div>
