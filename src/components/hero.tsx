@@ -1,8 +1,7 @@
 /*
   Hero: the H1 is the name with the role beneath it (matching the page title,
   so search engines and assistants tie "Labib Kamran" to the role), then the
-  value line ("I ship AI systems to production", same as the LinkedIn
-  headline), a description with its key facts highlighted, where the work
+  value line (site.tagline, kept in step with the LinkedIn headline), a description with its key facts highlighted, where the work
   runs today, availability and two actions, over a dot grid. Below it the
   page's signature: a live deploy pipeline (git push to production). An
   amber pulse travels each link in turn and every stage lights up as the
@@ -85,7 +84,7 @@ export function Hero() {
               {site.tagline}
             </p>
             <p className="mt-4 max-w-[36rem] text-lg leading-[1.6] text-muted-foreground">
-              I build <strong className="font-medium text-foreground">NAB Eye</strong> end to end,
+              I build <strong className="font-medium text-foreground">NAB Eye</strong>{" "}end to end,
               the AI investigation system Pakistan&apos;s National Accountability Bureau runs inside its own network.
               I write backend services in <strong className="font-medium text-foreground">Go</strong>, including
               mcpwarden, an <strong className="font-medium text-foreground">MCP security scanner</strong>, and run{" "}

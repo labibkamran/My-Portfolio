@@ -38,6 +38,11 @@ export const person = {
     "Model Context Protocol (MCP)",
     "LLM integration",
     "CI/CD",
+    "Applied AI",
+    "LLM deployment on local GPUs",
+    "AI agents",
+    "Client-facing engineering",
+    "Requirements gathering",
   ],
   sameAs: [site.linkedin, site.github, site.x],
 };
