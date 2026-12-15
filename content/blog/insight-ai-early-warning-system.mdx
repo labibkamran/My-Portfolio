@@ -1,0 +1,126 @@
+---
+title: "Governments Shouldn't Learn About Crises From the News: Building INSIGHT-AI"
+description: "How I built INSIGHT-AI, a multi-agent AI early-warning system that watches political, trade, port and project risk in Pakistan and turns it into one live risk map."
+date: 2026-12-15
+category: AI systems
+tags: [ai-early-warning-system, multi-agent-ai, ai-agents, govtech, risk-intelligence, fastapi, server-sent-events, ai-for-government, pakistan, insight-ai]
+---
+
+In 2025, protesters [blocked the Karakoram Highway for three days](https://economictimes.indiatimes.com/news/new-updates/pok-karakoram-highway-protests-thousands-block-pakistan-china-road-for-3-days-to-protest-against-shehbaz-sharif-govts-policies/articleshow/121594830.cms). Trucks on Pakistan's main road to China sat still. Somewhere, a ministry was waiting on a shipment it didn't know was stuck. A port was planning around a tariff change nobody had read yet. A project manager was a week from missing a deadline because of rain two cities away.
+
+Every one of those signals was public. It was in the news, in FBR notices, in port bulletins. Nobody was putting them together.
+
+That's the gap I built INSIGHT-AI to close. INSIGHT-AI (Integrated National System for Governance Intelligence and Holistic Trends) is an AI early-warning system for government. You ask it a question in plain English. A team of AI agents goes out at the same time to check political risk, new regulations, port disruptions and project schedules, and comes back with one risk map and a brief a decision-maker can read in two minutes.
+
+<Figure
+  src="/blog/insight-ai-early-warning-system/dashboard.webp"
+  alt="The INSIGHT-AI dashboard: an agent overview panel with all four agents marked done, political risks from ADB and WEF reports, logistics alerts for Karachi, Port Qasim and Gwadar, and a schedule overview with risk levels per item"
+  width="1920"
+  height="960"
+  caption="One question, four agents, one screen: political risks, logistics alerts and project schedule risk side by side."
+/>
+
+## The problem is silos, not missing data
+
+Governments rarely lack information. What they lack is a single view of it.
+
+Political risk sits with one team. Tariffs and SROs sit with another. Port operations are a third world, and the people running national projects are a fourth. Each produces its own reports, on its own schedule, in its own format. By the time those reports meet on one desk, the moment to act has usually passed.
+
+A flood is a weather story until it closes the road to the port. A new duty rate is a tax story until it raises the cost of the equipment a power project is waiting for. The risk lives in the connection between two departments, and that connection is exactly what nobody owns.
+
+So the question I started with was simple: what if one system watched all of it at once, and spoke one language about risk?
+
+## What INSIGHT-AI does
+
+You type something like:
+
+> *"What could disrupt equipment imports through Karachi this month?"*
+
+Then four things happen:
+
+1. **A master agent reads the question** and works out what you're asking about: the country, the ports, any product (HS) codes you mentioned, and which specialists it needs. A question about tariffs doesn't need the port agent. A question about Karachi probably needs three of them.
+2. **The specialist agents run at the same time**, not one after another. Each one goes and looks at its own part of the world.
+3. **Every answer is brought onto the same risk scale**, from LOW to CRITICAL, so a protest, a tariff change and a late shipment can sit side by side and be compared.
+4. **A reporting agent writes the brief**: an overall risk level, the key findings and recommended actions. One click turns it into a PDF.
+
+The whole thing streams live. You watch each agent start, work and report back on screen, instead of staring at a spinner and hoping.
+
+## Meet the agents
+
+**The political agent** watches for events that could hit the economy or supply chains: unrest, policy instability, warnings from bodies like the ADB and the World Economic Forum.
+
+**The regulatory agent** reads official sources first (fbr.gov.pk, commerce.gov.pk, customs) for new tariff rates, SROs and tax changes. It tags each change by type (duty increase, ban, quota, exemption) and matches it against the HS codes you care about. If you import transformers, you want to know the day their duty changes, not the day the invoice arrives.
+
+**The logistics agent** watches Karachi, Port Qasim and Gwadar. It's told to prefer Pakistani government and port authority sources, to drop news older than 45 days, and to return nothing rather than guess when there's no credible information. Each alert names its port, the kind of disruption (strike, congestion, weather, customs IT, security), how long it's likely to last, and the source.
+
+**The scheduler agent** is the odd one out, and on purpose. It doesn't search anything. It reads the project's equipment schedule from a database and works out which deliveries are slipping.
+
+**The reporting agent** takes everything the others found and writes the executive summary.
+
+<Figure
+  src="/blog/insight-ai-early-warning-system/logistics-alerts.webp"
+  alt="INSIGHT-AI logistics alerts: rain-induced gridlock disrupting Karachi operations, ship berthing delays at Port Qasim, a water crisis affecting Gwadar, and delays in the Gwadar Shipyard project, each linked to its news source"
+  width="1640"
+  height="1080"
+  caption="Logistics alerts from one run, each tied to its source."
+/>
+
+## Watching the agents think
+
+Most AI tools make you wait in silence. For a system that's meant to build trust with officials, that's the wrong design. If a minister is going to act on what the system says, they should see how it got there.
+
+So INSIGHT-AI streams everything as it happens. The backend is built on FastAPI and pushes updates to the browser with Server-Sent Events: "political agent running", "logistics agent done", "regulatory agent failed". The dashboard shows each agent's status live, with a graph of which agent the master called and when it finished.
+
+Running agents at the same time also matters for speed. Each web-grounded agent can take a while to search and read. Run four in a row and you wait for the sum of them. Run them in parallel and you wait for the slowest one.
+
+And they fail separately. If the regulatory agent times out, you still get the political, logistics and schedule results, with the failed one clearly marked. A single slow source never takes down the whole report.
+
+## One language for risk
+
+This was the hardest design problem, and the one I'm proudest of.
+
+Every agent sees a different kind of world. News is messy text. Tax law is formal and dense. Port alerts are short and urgent. A project schedule is just dates in a table. If each agent reported in its own way, the dashboard would be four separate reports on one screen, which is the silo problem all over again.
+
+So every finding, from every agent, gets cleaned up into the same shape before it reaches the dashboard: a headline, a summary, a source, a risk level from LOW to CRITICAL, and a score from 1 to 5. When an AI agent forgets to give a risk level, the system works one out from the type of event. A strike scores higher than a procedural change. Duplicates are removed.
+
+The result is that a minister can look at a political warning, a tariff change and a late transformer, and compare them directly. That's the whole point.
+
+## Not everything should be AI
+
+Schedule risk in INSIGHT-AI is a formula, not a language model, and that was a deliberate choice.
+
+The scheduler agent compares each item's due date with its planned or actual ship date. Then it asks one question: how many days late is it, compared with how many days are left?
+
+> risk = days late ÷ days remaining until the due date
+
+Five days late with ten days to go is a 50% risk: HIGH. Five days late with a hundred days to go is 5%: LOW, because there's time to recover. Anything past 65% is CRITICAL. Items running ahead of schedule are always LOW.
+
+It also records how sure it is. An actual ship date gives full confidence. A planned date gives 70%. No date at all gives 40% and a flag, because "we don't know when it ships" is a risk in itself.
+
+Why not let the AI decide? Because a deadline is a fact, and facts shouldn't depend on how a language model feels that day. The same schedule should give the same answer every time. Use AI where the world is messy, like news, law and reports. Use plain arithmetic where it isn't.
+
+## What this becomes at national scale
+
+INSIGHT-AI today is a working prototype. It covers four kinds of risk for one country. But the design was never about four agents. It's a pattern: a router that understands the question, specialists that each watch one part of the world, one shared language for risk, and a live view of how the answer was formed. Adding a new kind of risk means adding a new specialist, not rebuilding the system.
+
+Here's where that pattern goes:
+
+- **Every ministry plugged in.** Finance, commerce, water, energy, interior. Each with its own agent, all feeding the same risk map. For the first time, a cabinet meeting would start from one shared picture of the country.
+- **Public procurement that flags itself.** An agent watching tenders and contracts for the patterns that usually come before waste and corruption: unusual pricing, repeat winners, rushed deadlines.
+- **Disaster warnings that reach the supply chain.** When flood forecasts change, the system already knows which roads, ports and projects sit in the path, and who needs to hear about it today.
+- **A public version for citizens.** A transparency dashboard where people can see the same risks their government sees. Accountability works better when everyone is looking at the same facts.
+- **Memory.** Every run is saved, so over months the system learns what normal looks like, and can raise a flag when something isn't.
+
+Before any of that, one rule has to hold everywhere: every alert must link to a real source that a person can open and check. An early-warning system is only as good as the trust people put in it.
+
+## What building it taught me
+
+**Design for the person reading, not the model.** A decision-maker won't act on an answer they can't follow. Showing each agent at work, and where each finding came from, does more for trust than any accuracy claim.
+
+**Give the AI an exit.** An agent pushed to always return something will eventually make something up. Telling it to return nothing when there's no credible source is a small line in a prompt and a big difference in what reaches the screen.
+
+**Let parts fail on their own.** In a system that depends on outside sources, something is always slow or down. Design for that from the first day.
+
+**Pick your AI battles.** The best decision in this project was the one place I didn't use AI.
+
+Governments don't need more reports. They need to see what's coming early enough to do something about it. That's what I built INSIGHT-AI to do.

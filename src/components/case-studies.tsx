@@ -1,8 +1,10 @@
 "use client";
 
 /*
-  Case studies as a bento grid. NAB Eye spans two columns, the tutoring
-  platform and ArenaOS span the full row with their visual beside the text. Each card shows
+  Case studies as a zig-zag bento grid on large screens: NAB Eye and
+  INSIGHT-AI take two columns on alternating sides, ArenaOS spans the full
+  row with its visual beside the text, and the smaller projects share the
+  last row. grid-flow-dense backfills the cells beside the wide cards. Each card shows
   its picture from work-visuals.tsx and one line of text; a cursor-follow
   spotlight answers hover. The whole card opens the detail dialog (overview,
   what was built, outcomes, a link to the blog post when there is one, and
@@ -28,12 +30,13 @@ import { caseStudies, type CaseStudy } from "@/lib/data";
 
 const span: Partial<Record<CaseStudy["id"], string>> = {
   "nab-eye": "md:col-span-2",
+  "insight-ai": "md:col-span-2 lg:col-start-2",
   arenaos: "md:col-span-2 lg:col-span-3 lg:flex-row",
-  tutoring: "md:col-span-2 lg:col-span-3 lg:flex-row",
+  tutoring: "md:col-span-2 lg:col-span-1",
 };
 
 /** Full-row cards: the picture sits beside the text on large screens. */
-const wideCards = new Set<CaseStudy["id"]>(["arenaos", "tutoring"]);
+const wideCards = new Set<CaseStudy["id"]>(["arenaos"]);
 
 function track(e: PointerEvent<HTMLElement>) {
   const r = e.currentTarget.getBoundingClientRect();
@@ -144,7 +147,7 @@ export function CaseStudies() {
           title="Systems I've built"
           description="What each one solved, the number it moved, and what I owned."
         />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-3">
           {caseStudies.map((cs) => (
             <CaseStudyCard key={cs.id} cs={cs} />
           ))}

@@ -28,7 +28,7 @@ export const rssFeed = {
 };
 
 export type CaseStudy = {
-  id: "nab-eye" | "code-mode" | "cashpilot" | "tadabbur" | "mcpwarden" | "arenaos" | "tutoring";
+  id: "nab-eye" | "insight-ai" | "code-mode" | "cashpilot" | "tadabbur" | "mcpwarden" | "arenaos" | "tutoring";
   kicker: string;
   title: string;
   short: string;
@@ -69,6 +69,29 @@ export const caseStudies: CaseStudy[] = [
     },
     post: "/blog/nab-eye-ai-investigation-system",
     status: { label: "In production", tone: "live" },
+  },
+  {
+    id: "insight-ai",
+    kicker: "Multi-agent AI · GovTech",
+    title: "INSIGHT-AI: early warning for government",
+    short: "AI agents that watch political, regulatory, port and project risk across Pakistan at the same time, and merge it into one live risk map and a brief for decision-makers.",
+    summary:
+      "An AI early-warning system for government. One plain-English question sends a team of agents out in parallel, and their findings come back on one LOW to CRITICAL risk scale.",
+    stack: ["Multi-agent AI", "FastAPI", "Server-Sent Events", "Azure AI agents", "React", "SQL Server"],
+    overview:
+      "Governments usually learn about crises from the news, after the damage is done. Political risk, tariffs, ports and national projects are tracked by different teams that rarely meet. INSIGHT-AI watches all four at once and speaks one language about risk, so a protest, a tariff change and a late shipment can be compared on one screen.",
+    built: [
+      "A master agent that reads the question and calls only the specialists it needs: political, regulatory, logistics or schedule.",
+      "Agents that run in parallel and stream their progress to the dashboard live, and fail one at a time instead of taking the whole report down.",
+      "One risk language for every finding: a LOW to CRITICAL level, a 1 to 5 score and a source, whether it came from the news, tax law, a port or a project plan.",
+      "Schedule risk worked out with a plain formula instead of AI, so the same schedule always gives the same answer.",
+    ],
+    outcomes: [
+      "One question returns a single risk map and an executive brief with findings and recommended actions, exportable as a PDF.",
+      "A new kind of risk is a new agent, not a rebuild, so the design can grow to cover any ministry.",
+    ],
+    post: "/blog/insight-ai-early-warning-system",
+    status: { label: "Prototype", tone: "building" },
   },
   {
     id: "code-mode",
@@ -116,6 +139,32 @@ export const caseStudies: CaseStudy[] = [
     status: { label: "Live on Google Play", tone: "live" },
   },
   {
+    id: "arenaos",
+    kicker: "Backend · Real-time",
+    title: "ArenaOS: league and live streaming platform",
+    short: "A self-hosted platform for sports leagues: fixtures, event-sourced scoring, a store that never oversells, live streaming, and QR access for fans with no account.",
+    summary:
+      "A self-hosted, multi-tenant platform that runs a sports league's matchday from one API, started with one Docker Compose command.",
+    stack: ["Node.js + TypeScript", "PostgreSQL", "Redis streams", "MediaMTX", "Flutter", "Docker Compose", "k6 + Selenium Grid"],
+    overview:
+      "ArenaOS covers the whole matchday: scheduling a league, scoring a game, managing club rosters, selling the jersey, streaming the match, and letting a fan join by scanning a QR code without creating an account. No sport is built into the code. Football, basketball, cricket and esports are rows in the database, and a new sport is one JSON document.",
+    built: [
+      "Fixture generators written from scratch: round-robin with byes and withdrawals, Swiss pairing with backtracking, and single and double elimination brackets.",
+      "Event-sourced scoring with HMAC-signed events. A disallowed goal is undone by a compensating event, never by editing a row, and standings are rebuilt from the log on every read.",
+      "Correctness from the database: a conditional UPDATE and CHECK constraints stop overselling, and stored first responses make every client retry safe.",
+      "Live streaming through MediaMTX (RTMP, WebRTC and HLS), 4-way co-streaming with host handoff, and a Flutter app that keeps working offline.",
+    ],
+    outcomes: [
+      "20 concurrent buyers for the last unit: exactly 1 order, 19 rejected, stock never below zero.",
+      "500 viewers and 50 chat posters under k6: 0% errors and a p95 of 89 ms on a laptop.",
+      "133 unit and integration tests on real PostgreSQL, plus Selenium Grid and Appium runs on a physical Android phone.",
+    ],
+    link: {
+      href: "https://github.com/labibkamran/ArenaOS",
+      label: "View the code on GitHub",
+    },
+  },
+  {
     id: "tadabbur",
     kicker: "Mobile · Open source",
     title: "Tadabbur: Qur'an chat and reading app",
@@ -161,32 +210,6 @@ export const caseStudies: CaseStudy[] = [
       label: "Follow it on GitHub",
     },
     status: { label: "Building in public", tone: "building" },
-  },
-  {
-    id: "arenaos",
-    kicker: "Backend · Real-time",
-    title: "ArenaOS: league and live streaming platform",
-    short: "A self-hosted platform for sports leagues: fixtures, event-sourced scoring, a store that never oversells, live streaming, and QR access for fans with no account.",
-    summary:
-      "A self-hosted, multi-tenant platform that runs a sports league's matchday from one API, started with one Docker Compose command.",
-    stack: ["Node.js + TypeScript", "PostgreSQL", "Redis streams", "MediaMTX", "Flutter", "Docker Compose", "k6 + Selenium Grid"],
-    overview:
-      "ArenaOS covers the whole matchday: scheduling a league, scoring a game, managing club rosters, selling the jersey, streaming the match, and letting a fan join by scanning a QR code without creating an account. No sport is built into the code. Football, basketball, cricket and esports are rows in the database, and a new sport is one JSON document.",
-    built: [
-      "Fixture generators written from scratch: round-robin with byes and withdrawals, Swiss pairing with backtracking, and single and double elimination brackets.",
-      "Event-sourced scoring with HMAC-signed events. A disallowed goal is undone by a compensating event, never by editing a row, and standings are rebuilt from the log on every read.",
-      "Correctness from the database: a conditional UPDATE and CHECK constraints stop overselling, and stored first responses make every client retry safe.",
-      "Live streaming through MediaMTX (RTMP, WebRTC and HLS), 4-way co-streaming with host handoff, and a Flutter app that keeps working offline.",
-    ],
-    outcomes: [
-      "20 concurrent buyers for the last unit: exactly 1 order, 19 rejected, stock never below zero.",
-      "500 viewers and 50 chat posters under k6: 0% errors and a p95 of 89 ms on a laptop.",
-      "133 unit and integration tests on real PostgreSQL, plus Selenium Grid and Appium runs on a physical Android phone.",
-    ],
-    link: {
-      href: "https://github.com/labibkamran/ArenaOS",
-      label: "View the code on GitHub",
-    },
   },
   {
     id: "tutoring",
