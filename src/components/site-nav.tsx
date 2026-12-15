@@ -31,7 +31,7 @@ export function SiteNav() {
           <Logo className="h-7" />
           <span className="flex flex-col leading-tight">
             <span className="font-heading text-[15px] font-medium text-foreground">{site.name}</span>
-            <span className="hidden text-xs text-subtle sm:block lg:hidden xl:block">DevOps & full-stack engineer</span>
+            <span className="hidden text-xs whitespace-nowrap text-subtle sm:block lg:hidden xl:block">DevOps, full-stack & applied AI engineer</span>
           </span>
         </Link>
         <NavLinks links={navLinks} />

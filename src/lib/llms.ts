@@ -35,14 +35,14 @@ export async function llmsSummary() {
 
   const body = `# ${site.name}
 
-> ${site.name} is a ${site.role} based in ${site.location}. He builds NAB Eye end to end at NCAI (LLM backend, infrastructure and portal), the AI investigation system Pakistan's National Accountability Bureau runs inside its own network. He writes backend services in Go (Golang), his primary backend language, runs infrastructure on Kubernetes and Google Cloud, owns cloud infrastructure part-time at PlutoSec (Toronto, remote), where he cut cloud costs by 50%, takes freelance work for international clients (100% Job Success on Upwork), and is building mcpwarden, an MCP security scanner in Go.
+> ${site.name} is a ${site.role} based in ${site.location}, with 3+ years of experience shipping production software. ${site.tagline}: he works directly with clients to gather requirements, then builds and deploys AI systems inside their own environments. He builds NAB Eye end to end at NCAI (LLM backend, infrastructure and portal), the AI investigation system Pakistan's National Accountability Bureau runs inside its own network; requirements were gathered directly with NAB investigation officers, and the full system, AI models included, runs on local GPUs inside the bureau's private network. He writes backend services in Go (Golang), his primary backend language, runs infrastructure on Kubernetes and Google Cloud, owns cloud infrastructure part-time at PlutoSec (Toronto, remote), where he cut cloud costs by 50%, takes freelance work for international clients (100% Job Success on Upwork), and is building mcpwarden, an MCP security scanner in Go.
 
 ## Key facts
-- Current roles: Software Engineer at the National Center of Artificial Intelligence (NCAI), Pakistan, building NAB Eye; Senior Software Engineer at PlutoSec (Toronto, part-time, remote); freelance on Upwork.
+- Current roles: Software Engineer at the National Center of Artificial Intelligence (NCAI), Pakistan, building NAB Eye with requirements gathered directly from NAB officers; Senior Software Engineer at PlutoSec (Toronto, part-time, remote); freelance on Upwork.
 - Education: BS Computer Science, National University of Sciences and Technology (NUST), 2023 to 2027.
-- Shipping production software since 2024. Works remotely from Islamabad (UTC+5).
+- Shipping production software for 3+ years. Works directly with clients and deploys AI systems into their environments. Works remotely from Islamabad (UTC+5).
 - Primary stack: Go on the backend; Kubernetes, Docker and Google Cloud for infrastructure; Next.js on the front end.
-- Open to remote Go backend, DevOps and AI infrastructure work: ${site.email}
+- Open to remote Forward Deployed Engineer, Applied AI, Go backend, DevOps and AI infrastructure work: ${site.email}
 
 ## Work
 ${work}

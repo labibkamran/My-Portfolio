@@ -1,17 +1,17 @@
 /*
   About: two columns on desktop. Left: label, statement heading, the bio (its
   first sentence matches the LinkedIn About, so assistants connect the two),
-  then a headshot with name, role and location. Right: the three working
+  then a headshot with name, role and location. Right: the four working
   principles stacked as icon rows, each backed by a real example. Stacks into one column on smaller screens.
 */
-import { Crosshair, Gauge, Layers, UserRound, type LucideIcon } from "lucide-react";
+import { Crosshair, Gauge, Layers, Server, UserRound, type LucideIcon } from "lucide-react";
 import { Section, SectionLabel } from "@/components/section-heading";
 import { site } from "@/lib/data";
 
 const principles: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: Crosshair,
-    title: "Problem first",
+    title: "Start with the people who'll use it",
     text: "Understand the real problem before writing code. On NAB Eye, that meant sitting down with the officers who would use it.",
   },
   {
@@ -23,6 +23,11 @@ const principles: { icon: LucideIcon; title: string; text: string }[] = [
     icon: Gauge,
     title: "Measure it",
     text: "A number beats an opinion in a design review. At PlutoSec I cut cloud costs by 50%.",
+  },
+  {
+    icon: Server,
+    title: "Deploy where it has to run",
+    text: "On the client's network, on their hardware, under their rules. NAB Eye runs entirely on local GPUs inside NAB's private network.",
   },
 ];
 
@@ -39,7 +44,7 @@ export function About() {
             I&apos;m <span className="text-foreground">Labib Kamran</span>, a DevOps and full-stack engineer. I build NAB Eye at NCAI end to end, from the LLM backend and infrastructure to the portal, own cloud infrastructure at
             PlutoSec, and take freelance work for international clients. Go is my backend language, and Kubernetes
             on Google Cloud is where my services run. I&apos;ve been shipping production software
-            since 2024 and finish my BS in Computer Science at NUST in 2027.
+            for 3+ years and finish my BS in Computer Science at NUST in 2027.
           </p>
           <div className="mt-8 flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 640px WebP from public/ */}

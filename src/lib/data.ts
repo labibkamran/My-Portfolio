@@ -5,10 +5,10 @@
 
 export const site = {
   name: "Labib Kamran",
-  role: "DevOps & Full-Stack Engineer",
-  tagline: "I ship AI systems to production",
+  role: "DevOps, Full-Stack & Applied AI Engineer",
+  tagline: "I build AI systems with the people who use them, and deploy them where the data lives",
   description:
-    "DevOps and full-stack engineer in Islamabad. I write backend services in Go, build NAB Eye end to end at NCAI and run Kubernetes on Google Cloud.",
+    "DevOps, full-stack and applied AI engineer in Islamabad with 3+ years of experience. I build NAB Eye end to end at NCAI, deploy AI systems inside client environments, write backend services in Go and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran18@gmail.com",
   photo: "/labib-kamran.webp",
@@ -55,6 +55,7 @@ export const caseStudies: CaseStudy[] = [
     overview:
       "NAB Eye was built at the National Center of Artificial Intelligence (NCAI) and formally inaugurated by the Chairman of NAB in 2026. One rule shaped the architecture: case data never goes to an outside AI service. Investigation officers and directors general use the same system and see different things, by region and rank.",
     built: [
+      "Requirements gathered directly with NAB investigation officers: our team sat with them to learn how a case moves through the bureau, then kept reworking the system until it fit how they actually work.",
       "The engineering backbone of the platform: the codebase, the release process, and bringing each team member's work together into one system that runs end to end.",
       "The backend and LLM layer. The platform hands the AI service a document, gets a job ID back and polls until the result is ready, so a slow model never freezes an officer's screen.",
       "Access that follows the bureau's own hierarchy, with every action recorded.",
@@ -319,6 +320,7 @@ export const experience: Experience[] = [
     org: "National Center of Artificial Intelligence (NCAI) · Pakistan",
     points: [
       "Build NAB Eye end to end, from the LLM backend and infrastructure to the officer portal. It's the AI investigation system the National Accountability Bureau uses, running on local GPUs inside the bureau's network.",
+      "Gathered requirements directly with NAB officers and deployed the full system, AI models included, inside the bureau's private network; case data never leaves it.",
       "Own the codebase and release process, and integrate the team's work into one platform that runs end to end.",
     ],
   },
@@ -338,7 +340,7 @@ export const experience: Experience[] = [
     org: "Upwork · worldwide",
     points: [
       "100% Job Success Score with 5-star feedback across international projects.",
-      "Scope rough requirements into reliable, production-ready systems delivered on time.",
+      "Work directly with clients to scope rough requirements, then build and deploy production-ready systems in their environments, delivered on time.",
     ],
   },
   {
