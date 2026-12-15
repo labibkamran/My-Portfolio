@@ -8,7 +8,7 @@ export const site = {
   role: "DevOps, Full-Stack & Applied AI Engineer",
   tagline: "I build AI systems with the people who use them, and deploy them where the data lives",
   description:
-    "DevOps, full-stack and applied AI engineer in Islamabad with 3+ years of experience. I build NAB Eye end to end at NCAI, deploy AI systems inside client environments, write backend services in Go and run Kubernetes on Google Cloud.",
+    "DevOps, full-stack and applied AI engineer in Islamabad. I build NAB Eye end to end at NCAI, deploy AI systems inside client environments, write backend services in Go and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran18@gmail.com",
   photo: "/labib-kamran.webp",
