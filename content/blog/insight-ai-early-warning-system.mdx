@@ -71,6 +71,16 @@ Most AI tools make you wait in silence. For a system that's meant to build trust
 
 So INSIGHT-AI streams everything as it happens. The backend is built on FastAPI and pushes updates to the browser with Server-Sent Events: "political agent running", "logistics agent done", "regulatory agent failed". The dashboard shows each agent's status live, with a graph of which agent the master called and when it finished.
 
+<Video
+  src="/blog/insight-ai-early-warning-system/demo.mp4"
+  poster="/blog/insight-ai-early-warning-system/demo-poster.webp"
+  title="INSIGHT-AI demo: AI agents building a live risk map"
+  description="A walkthrough of INSIGHT-AI: the multi-agent architecture, the agents running live, and the dashboard with political risks, regulatory updates, logistics alerts and schedule risk."
+  uploadDate="2026-12-15"
+  duration="PT1M46S"
+  caption="INSIGHT-AI in action: the architecture, the agents running live, and the finished risk dashboard."
+/>
+
 Running agents at the same time also matters for speed. Each web-grounded agent can take a while to search and read. Run four in a row and you wait for the sum of them. Run them in parallel and you wait for the slowest one.
 
 And they fail separately. If the regulatory agent times out, you still get the political, logistics and schedule results, with the failed one clearly marked. A single slow source never takes down the whole report.
