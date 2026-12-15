@@ -353,21 +353,21 @@ export const experience: Experience[] = [
     ],
   },
   {
-    period: "Jul 2024 - Jun 2025",
-    role: "Full-Stack Engineer",
-    org: "Veron Solutions · Islamabad",
-    points: [
-      "Built backend APIs and the frontends on top of them, and handled deployment.",
-      "Designed and optimized database schemas and server-side logic for production use.",
-    ],
-  },
-  {
     period: "Jun 2024 - Jun 2025",
     role: "Software Engineer (Computer Vision)",
     org: "Machine Vision & Intelligent Systems Lab · NUST",
     points: [
       "Worked on applied computer vision and machine learning projects in a research lab.",
       "Built and tested prototypes and supported development of ML-driven features.",
+    ],
+  },
+  {
+    period: "Nov 2023 - Jan 2025",
+    role: "Full-Stack Engineer",
+    org: "Veron Solutions · Islamabad",
+    points: [
+      "Built backend APIs and the frontends on top of them, and handled deployment.",
+      "Designed and optimized database schemas and server-side logic for production use.",
     ],
   },
   {
