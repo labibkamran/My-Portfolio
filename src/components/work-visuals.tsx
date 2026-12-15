@@ -1,13 +1,14 @@
 /*
   One small picture per case study, built in code so it stays sharp and
   light. Each shows what the project does rather than decorating it:
-  NAB Eye's sealed network, Code Mode's token cut, CashPilot's shared ledger,
+  NAB Eye's sealed network, INSIGHT-AI's agents on one risk scale,
+  Code Mode's token cut, CashPilot's shared ledger,
   Tadabbur's ask-and-point flow, mcpwarden's scan, ArenaOS's last-unit race,
   the tutoring pipeline.
   Mock values are illustrative UI, not claims; real figures come from data.ts.
 */
 import type { ReactNode } from "react";
-import { CloudOff, Cpu, FileText, Lock, ServerCog } from "lucide-react";
+import { Calendar, CloudOff, Cpu, FileText, Globe, Lock, Navigation, Scale, ServerCog } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CaseStudy } from "@/lib/data";
 
@@ -62,6 +63,33 @@ function NabEye() {
             Outside AI
           </span>
         </div>
+      </div>
+    </Frame>
+  );
+}
+
+function InsightAI() {
+  const agents = [
+    { icon: Globe, name: "Political", level: "HIGH", tone: "bg-primary/15 text-primary" },
+    { icon: Scale, name: "Regulatory", level: "MEDIUM", tone: "bg-foreground/10 text-muted-foreground" },
+    { icon: Navigation, name: "Logistics", level: "CRITICAL", tone: "bg-[#e5484d]/15 text-[#e5484d]" },
+    { icon: Calendar, name: "Schedule", level: "LOW", tone: "bg-positive/15 text-positive" },
+  ];
+  return (
+    <Frame glow="radial-gradient(70% 80% at 70% 30%, rgba(233,180,76,0.14), transparent 70%)">
+      <div className="flex h-full flex-col justify-center gap-2 px-5">
+        <span className="mb-1 font-mono text-[11px] text-subtle">4 agents · running in parallel</span>
+        {agents.map((a) => (
+          <div
+            key={a.name}
+            className="flex items-center gap-3 rounded-[10px] border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground"
+          >
+            <a.icon className="size-4 text-primary" strokeWidth={1.5} />
+            {a.name}
+            <span className="ml-auto text-[11px] text-positive">done</span>
+            <span className={cn("w-16 rounded-full py-0.5 text-center text-[10px]", a.tone)}>{a.level}</span>
+          </div>
+        ))}
       </div>
     </Frame>
   );
@@ -223,7 +251,7 @@ function ArenaOS() {
 function Tutoring() {
   const steps = ["Recording", "Transcript", "Topics", "Quiz", "Report"];
   return (
-    <Frame glow="radial-gradient(60% 90% at 70% 50%, rgba(240,122,58,0.14), transparent 70%)" className="h-full min-h-52">
+    <Frame glow="radial-gradient(60% 90% at 70% 50%, rgba(240,122,58,0.14), transparent 70%)">
       <div className="flex h-full flex-wrap content-center items-center justify-center gap-2 px-5 sm:gap-x-0 sm:gap-y-3">
         {steps.map((s, i) => (
           <span key={s} className="flex items-center">
@@ -245,6 +273,7 @@ function Tutoring() {
 
 export const workVisuals: Record<CaseStudy["id"], () => ReactNode> = {
   "nab-eye": NabEye,
+  "insight-ai": InsightAI,
   "code-mode": CodeMode,
   cashpilot: CashPilot,
   tadabbur: Tadabbur,
