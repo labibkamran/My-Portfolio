@@ -8,7 +8,7 @@ export const site = {
   role: "DevOps, Full-Stack & Applied AI Engineer",
   tagline: "I build AI systems with the people who use them, and deploy them where the data lives",
   description:
-    "DevOps, full-stack and applied AI engineer in Islamabad. I build NAB Eye end to end at NCAI, deploy AI systems inside client environments, write backend services in Go and run Kubernetes on Google Cloud.",
+    "DevOps, full-stack and applied AI engineer in Islamabad with 3+ years of experience. I build NAB Eye end to end at NCAI, deploy AI systems inside client environments, write backend services in Go and run Kubernetes on Google Cloud.",
   location: "Islamabad, Pakistan",
   email: "labibkamran18@gmail.com",
   photo: "/labib-kamran.webp",
@@ -17,7 +17,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/labibkamran/",
   x: "https://x.com/LabibKamra6962",
   resume:
-    "https://drive.google.com/file/d/1Sf0PWyi-kAzu3MP2B0aR6_Cj919D-mkX/view?usp=sharing",
+    "https://drive.google.com/file/d/1LBlW9l1IBYp5OX2NeQW_wJewTVV7Wa2-/view",
   // Canonical host. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging deploy).
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://labibkamran.com").replace(/\/$/, ""),
 };

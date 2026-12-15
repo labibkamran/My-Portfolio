@@ -15,7 +15,7 @@ export function Experience() {
           icon={Briefcase}
           label="Experience"
           title="Where I've worked"
-          description="Across government AI, startups and freelance work for international clients."
+          description="3+ years across government AI, startups and freelance work for international clients."
         />
         <ol className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
           {experience.map((e) => (
