@@ -6,7 +6,7 @@
 */
 import { site, caseStudies, clientSites, experience } from "@/lib/data";
 import { getAllPosts, getPostMarkdown } from "@/lib/posts";
-import { businessEmail } from "@/lib/websites";
+import { businessEmail, growthWork } from "@/lib/websites";
 
 export async function llmsSummary() {
   const posts = await getAllPosts();
@@ -23,7 +23,10 @@ export async function llmsSummary() {
     )
     .join("\n\n");
   const clients = clientSites
-    .map((c) => `- [${c.name}](${c.href}) (${c.domain}, ${c.region}, ${c.kind}): ${c.what}`)
+    .map((c) => {
+      const ig = growthWork.find((w) => w.href === c.href)?.instagram;
+      return `- [${c.name}](${c.href}) (${c.domain}, ${c.region}, ${c.kind}): ${c.what}${ig ? ` Instagram: https://www.instagram.com/${ig}/` : ""}`;
+    })
     .join("\n");
   const roles = experience
     .filter((e) => !e.role.startsWith("BS "))

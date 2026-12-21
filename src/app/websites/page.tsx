@@ -13,6 +13,7 @@
 */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { siInstagram } from "simple-icons";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -330,14 +331,24 @@ function GrowthCard({ w, flip }: { w: Work; flip: boolean }) {
               {w.result}
             </p>
           )}
-          <TrackedLink
-            href={w.href}
-            site={w.domain}
-            className="mt-auto inline-flex w-fit items-center gap-1.5 pt-6 text-sm font-medium text-primary hover:text-primary/80"
-          >
-            {w.domain}
-            <ArrowUpRight className="size-4" strokeWidth={1.5} />
-          </TrackedLink>
+          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 text-sm font-medium">
+            <TrackedLink href={w.href} site={w.domain} className="inline-flex items-center gap-1.5 text-primary hover:text-primary/80">
+              {w.domain}
+              <ArrowUpRight className="size-4" strokeWidth={1.5} />
+            </TrackedLink>
+            {w.instagram && (
+              <TrackedLink
+                href={`https://www.instagram.com/${w.instagram}/`}
+                site={`instagram/${w.instagram}`}
+                className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-current">
+                  <path d={siInstagram.path} />
+                </svg>
+                <span className="sr-only">{w.name} on Instagram: </span>@{w.instagram}
+              </TrackedLink>
+            )}
+          </div>
         </div>
       </article>
     </li>

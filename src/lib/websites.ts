@@ -114,6 +114,8 @@ export type Work = {
   line: string;
   handled: string[];
   result?: string;
+  /** Instagram handle, without the @. */
+  instagram?: string;
   desktop: string;
   phone?: string;
 };
@@ -128,6 +130,7 @@ export const growthWork: Work[] = [
     line: "An online store for beds, sofas, dining sets and custom orders, with Meta ads bringing buyers to it.",
     handled: ["Online store", "Meta ads"],
     result: "Sales went up once the ads were running.",
+    instagram: "newgalaxyfurnituress",
     desktop: "/clients/newgalaxy.webp",
     phone: "/websites/newgalaxy-phone.webp",
   },
@@ -139,6 +142,7 @@ export const growthWork: Work[] = [
     line: "A store and design-studio site that sells furniture and takes consultation requests, promoted with Meta ads.",
     handled: ["Online store", "Meta ads"],
     result: "The ads brought a solid rise in sales.",
+    instagram: "sohointerior.pk",
     desktop: "/clients/sohointerior.webp",
     phone: "/websites/sohointerior-phone.webp",
   },
@@ -150,6 +154,7 @@ export const growthWork: Work[] = [
     line: "The full setup: a lead-generation website, the brand's Instagram, and the Meta ads that bring in property buyers.",
     handled: ["Website", "Instagram", "Meta ads"],
     result: "Website, Instagram and ads work as one, with solid results in sales.",
+    instagram: "bridgewater_estates",
     desktop: "/clients/bridgewater.webp",
     phone: "/websites/bridgewater-phone.webp",
   },
