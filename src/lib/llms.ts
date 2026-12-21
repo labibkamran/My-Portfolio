@@ -6,7 +6,7 @@
 */
 import { site, caseStudies, clientSites, experience } from "@/lib/data";
 import { getAllPosts, getPostMarkdown } from "@/lib/posts";
-import { businessEmail, growthWork } from "@/lib/websites";
+import { businessEmail, comboPlans, growthWork, singlePlans } from "@/lib/websites";
 
 export async function llmsSummary() {
   const posts = await getAllPosts();
@@ -28,6 +28,7 @@ export async function llmsSummary() {
       return `- [${c.name}](${c.href}) (${c.domain}, ${c.region}, ${c.kind}): ${c.what}${ig ? ` Instagram: https://www.instagram.com/${ig}/` : ""}`;
     })
     .join("\n");
+  const plans = [...singlePlans, ...comboPlans].map((p) => `- ${p.name} (${p.billing.toLowerCase()}): ${p.includes.join("; ")}`).join("\n");
   const roles = experience
     .filter((e) => !e.role.startsWith("BS "))
     .map((e) => `- ${e.role}, ${e.org} (${e.period})`)
@@ -50,7 +51,7 @@ export async function llmsSummary() {
 ## Work
 ${work}
 
-## Websites, social media and Meta ads for businesses\nLabib also handles the full online presence of small and medium businesses: websites (business sites, booking sites, online stores, lead-generation pages, redesigns, monthly care), Instagram and other social media, and Meta ads on Facebook and Instagram. He built the websites and ran Meta ads for New Galaxy Furniture and Soho Interior (Pakistan) and Bridgewater Estates (Dubai), whose sales grew, and also handled Bridgewater's Instagram. Fixed quotes; details and pricing at ${site.url}/websites, enquiries to ${businessEmail}.\n\n## Clients
+## Websites, social media and Meta ads for businesses\nLabib also handles the full online presence of small and medium businesses: websites (business sites, booking sites, online stores, lead-generation pages, redesigns, monthly care), Instagram and other social media, and Meta ads on Facebook and Instagram. He built the websites and ran Meta ads for New Galaxy Furniture and Soho Interior (Pakistan) and Bridgewater Estates (Dubai), whose sales grew, and also handled Bridgewater's Instagram. Fixed quotes; details and pricing at ${site.url}/websites, enquiries to ${businessEmail}.\n\nOptions:\n${plans}\n\n## Clients
 ${clients}
 
 ## Experience
