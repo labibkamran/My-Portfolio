@@ -246,6 +246,24 @@ export type ClientSite = {
 
 export const clientSites: ClientSite[] = [
   {
+    name: "New Galaxy Furniture",
+    domain: "newgalaxyfurnitures.com",
+    href: "https://newgalaxyfurnitures.com",
+    region: "Pakistan",
+    kind: "Store + Meta ads",
+    what: "Online furniture store, plus the Meta ads that send buyers to it. Sales went up once the ads were running.",
+    image: "/clients/newgalaxy.webp",
+  },
+  {
+    name: "Soho Interior",
+    domain: "sohointerior.pk",
+    href: "https://sohointerior.pk",
+    region: "Islamabad",
+    kind: "Store + Meta ads",
+    what: "Furniture store and interior design site, promoted with Meta ads that brought a solid rise in sales.",
+    image: "/clients/sohointerior.webp",
+  },
+  {
     name: "PlutoSec",
     domain: "plutosec.ca · plutosec.us",
     href: "https://plutosec.ca",
@@ -286,14 +304,14 @@ export const clientSites: ClientSite[] = [
     domain: "bridgewater.ae",
     href: "https://bridgewater.ae",
     region: "Dubai",
-    kind: "Real estate",
-    what: "Lead-generation site for an off-plan real estate brokerage, with project listings and enquiries.",
+    kind: "Site + Instagram + ads",
+    what: "Lead-generation site for an off-plan real estate brokerage, along with its Instagram and Meta ads.",
     image: "/clients/bridgewater.webp",
   },
 ];
 
 /** The three clients shown on the home page, in order; /websites shows all of them. */
-export const homeClients = ["fixcheetah.com", "bridgewater.ae", "plutosec.ca · plutosec.us"].map(
+export const homeClients = ["newgalaxyfurnitures.com", "bridgewater.ae", "fixcheetah.com"].map(
   (d) => clientSites.find((c) => c.domain === d)!
 );
 

@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 
 const links = [
   { href: "/", label: "Home", text: "Engineering work, experience and contact" },
-  { href: "/websites", label: "Websites for businesses", text: "Services, pricing and a quote" },
+  { href: "/websites", label: "Websites & marketing", text: "Websites, social media and Meta ads for businesses" },
   { href: "/blog", label: "Blog", text: "Write-ups from systems I build" },
 ];
 
