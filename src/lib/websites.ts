@@ -3,9 +3,9 @@
   online presence handled: website, social media and Meta ads.
   Edit copy, prices and terms here; the page reads everything from this file.
   businessEmail is the address this page and its quote form use (the home
-  page uses site.email). Prices are USD "from" amounts; while a price is null its card shows
-  "Fixed quote" instead of a number, or its priceNote when it has one (the
-  monthly plans are priced by the work each client wants covered). Each
+  page uses site.email). Plans sell the three services alone
+  (singlePlans) or together (comboPlans). Prices are USD "from" amounts;
+  while a price is null its card shows "Fixed quote" instead. Each
   work entry lists only what was really handled for that client, and results
   are stated without numbers until the client's figures can be published.
   waLink builds the WhatsApp chat link
@@ -232,61 +232,88 @@ export const steps = [
   { title: "Run and improve", time: "Every month", copy: "Posts go out, ads run, and I put more behind what is bringing you sales." },
 ];
 
-export type Package = {
+export type Plan = {
   name: string;
   bestFor: string;
+  /** Which of the three services the plan covers. */
+  covers: { website: boolean; social: boolean; ads: boolean };
   includes: string[];
+  billing: "One-time project" | "Monthly" | "Project, then monthly";
+  /** USD "from" amount; null shows "Fixed quote". */
   price: number | null;
-  per?: string;
-  priceNote?: { label: string; detail: string };
+  example?: string;
   recommended?: boolean;
 };
 
-export const packages: Package[] = [
+export const singlePlans: Plan[] = [
   {
-    name: "Starter",
-    bestFor: "New or small businesses that need to look professional online",
-    includes: ["Up to 5 pages", "Mobile-friendly design", "Contact form", "WhatsApp button", "Basic SEO", "Launch on your domain"],
+    name: "Website only",
+    bestFor: "You need a site, or a better one, and already have customers coming in",
+    covers: { website: true, social: false, ads: false },
+    includes: ["Business site, booking site or online store", "Built for phones first", "WhatsApp and enquiry forms", "Basic SEO and launch on your domain"],
+    billing: "One-time project",
+    price: null,
+    example: "Fix Cheetah, PlutoSec",
+  },
+  {
+    name: "Instagram only",
+    bestFor: "Your page is quiet, or doesn't look like the business you run",
+    covers: { website: false, social: true, ads: false },
+    includes: ["Profile setup and branding", "Post and reel planning", "Regular posting", "Facebook, TikTok or others on request"],
+    billing: "Monthly",
     price: null,
   },
   {
-    name: "Business",
-    bestFor: "Service businesses that want bookings or leads",
-    includes: [
-      "Up to 10 pages",
-      "Booking or quote form",
-      "Email notifications",
-      "Google Business Profile link",
-      "Analytics",
-      "Speed tuning",
-    ],
-    price: null,
-    recommended: true,
-  },
-  {
-    name: "Store",
-    bestFor: "Businesses selling products online",
-    includes: ["Product catalog", "Card payments", "Delivery options", "Order emails", "Admin panel"],
+    name: "Meta ads only",
+    bestFor: "You have a site or a WhatsApp number and want more buyers",
+    covers: { website: false, social: false, ads: true },
+    includes: ["Facebook and Instagram campaigns", "Audience targeting", "Ad designs and copy", "Results you can follow each month"],
+    billing: "Monthly",
     price: null,
   },
 ];
 
-export const growthPlan: Package = {
-  name: "Social media and Meta ads",
-  bestFor: "Businesses that have a site, or are getting one from me, and want more buyers",
-  includes: ["Instagram and other platforms", "Post and reel planning", "Meta ad campaigns", "Ad designs and copy", "Results you can follow each month"],
-  price: null,
-  per: "month",
-  priceNote: { label: "Based on your needs", detail: "Priced by platforms, posts and campaigns. Ad budget is separate." },
-};
+export const comboPlans: Plan[] = [
+  {
+    name: "Instagram + Meta ads",
+    bestFor: "You sell through Instagram or WhatsApp and don't need a website yet",
+    covers: { website: false, social: true, ads: true },
+    includes: ["Everything in Instagram only", "Everything in Meta ads only", "Ads lead to a page that looks active", "Your best posts can become ads"],
+    billing: "Monthly",
+    price: null,
+  },
+  {
+    name: "Website + Instagram + Meta ads",
+    bestFor: "You want your whole online presence handled by one person",
+    covers: { website: true, social: true, ads: true },
+    includes: ["A new website or online store", "Instagram and other platforms", "Meta ads that lead to your site", "Tracking from ad to enquiry or order"],
+    billing: "Project, then monthly",
+    price: null,
+    example: "Bridgewater Estates",
+    recommended: true,
+  },
+  {
+    name: "Website + Meta ads",
+    bestFor: "You handle your own posts and want a site that sells, with ads sending buyers to it",
+    covers: { website: true, social: false, ads: true },
+    includes: ["A new website or online store", "Meta ads that lead to your site", "Pages built to match each ad", "Tracking from ad to enquiry or order"],
+    billing: "Project, then monthly",
+    price: null,
+    example: "New Galaxy Furniture, Soho Interior",
+  },
+];
 
-export const carePlan: Package = {
+/** What "a website" means in any plan above that includes one. */
+export const websiteSizes = [
+  { name: "Starter", detail: "Up to 5 pages with a contact form, WhatsApp button and basic SEO. For new and small businesses." },
+  { name: "Business", detail: "Up to 10 pages with a booking or quote form, email notifications, analytics and speed tuning. For service businesses." },
+  { name: "Store", detail: "Product catalog, card payments, delivery options, order emails and an admin panel. For selling products online." },
+];
+
+export const carePlan = {
   name: "Website care",
-  bestFor: "Any site, including ones I didn't build",
+  bestFor: "A monthly add-on for any site, including ones I didn't build",
   includes: ["Hosting", "Updates", "Backups", "Uptime checks", "Changes as you need them"],
-  price: null,
-  per: "month",
-  priceNote: { label: "Based on your needs", detail: "Priced by the work you want covered each month" },
 };
 
 export const faqs = [
@@ -301,6 +328,10 @@ export const faqs = [
   {
     q: "Can you guarantee sales from ads?",
     a: "No, and be careful with anyone who does. Results depend on your product, price and budget. What I do is test different ads, drop the ones that don't sell, and put the budget behind the ones that do.",
+  },
+  {
+    q: "Can I start with one service and add the others later?",
+    a: "Yes. Start with only the website, only Instagram or only Meta ads, and I'll quote the next part when you want it.",
   },
   {
     q: "Is the ad budget included in your price?",
@@ -335,14 +366,8 @@ export const faqs = [
 ];
 
 export const needOptions = [
-  "Website, social media and ads",
-  "Meta ads",
-  "Social media management",
-  "New website",
-  "Booking site",
-  "Online store",
-  "Landing page",
-  "Redesign",
-  "Care plan",
+  ...[...singlePlans, ...comboPlans].map((p) => p.name),
+  "Website redesign",
+  carePlan.name,
   "Not sure yet",
 ];

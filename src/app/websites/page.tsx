@@ -4,8 +4,9 @@
   chat or a quote request: hero with a laptop and phone showing real client
   sites, proof bar, the three pillars and six website types, clients whose
   site and marketing I handled (large cards), other client sites, why work
-  with me, the four-step process, pricing, FAQ, and the quote section, with
-  a WhatsApp button fixed on every screen.
+  with me, the four-step process, pricing (each service alone, then
+  combinations, then website sizes), FAQ, and the quote section, with a
+  WhatsApp button fixed on every screen.
   Copy, prices and terms live in src/lib/websites.ts. Its own slim header
   and footer keep business owners on this page instead of the engineering
   portfolio. ProfessionalService, Breadcrumb and FAQPage JSON-LD (the FAQ
@@ -42,6 +43,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WhatsAppButton, WhatsAppGlyph } from "@/components/websites/whatsapp-button";
 import { FloatingWhatsApp } from "@/components/websites/floating-whatsapp";
+import { PlanLink } from "@/components/websites/plan-link";
 import { QuoteForm } from "@/components/websites/quote-form";
 import { TrackedLink } from "@/components/websites/tracked-link";
 import { JsonLd, personId } from "@/lib/json-ld";
@@ -50,21 +52,22 @@ import { site } from "@/lib/data";
 import {
   businessEmail,
   carePlan,
+  comboPlans,
   faqs,
-  growthPlan,
   growthWork,
   hero,
-  packages,
   pillars,
   proof,
+  singlePlans,
   services,
   steps,
   waLink,
+  websiteSizes,
   whatsappNumber,
   why,
   work,
-  type Package,
   type Pillar,
+  type Plan,
   type Service,
   type Work,
 } from "@/lib/websites";
@@ -460,33 +463,13 @@ function WhyAndProcess() {
   );
 }
 
-function Price({ p }: { p: Package }) {
-  if (p.priceNote) {
-    return (
-      <p className="font-heading text-2xl font-medium text-foreground">
-        {p.priceNote.label}
-        <span className="mt-1 block text-sm font-normal text-subtle">{p.priceNote.detail}</span>
-      </p>
-    );
-  }
-  if (p.price === null) {
-    return (
-      <p className="font-heading text-2xl font-medium text-foreground">
-        Fixed quote
-        <span className="mt-1 block text-sm font-normal text-subtle">Price set before work starts</span>
-      </p>
-    );
-  }
-  return (
-    <p className="font-heading text-foreground">
-      <span className="text-sm text-subtle">From </span>
-      <span className="text-4xl font-medium tabular-nums">${p.price.toLocaleString("en-US")}</span>
-      {p.per && <span className="text-sm text-subtle"> / {p.per}</span>}
-    </p>
-  );
-}
+const covered: { key: keyof Plan["covers"]; label: string; icon: LucideIcon }[] = [
+  { key: "website", label: "Website", icon: Globe },
+  { key: "social", label: "Instagram", icon: Share2 },
+  { key: "ads", label: "Meta ads", icon: Megaphone },
+];
 
-function PackageCard({ p }: { p: Package }) {
+function PlanCard({ p }: { p: Plan }) {
   return (
     <li
       className={cn(
@@ -499,12 +482,38 @@ function PackageCard({ p }: { p: Package }) {
           Recommended
         </span>
       )}
-      <h3 className="font-heading text-xl font-medium text-foreground">{p.name}</h3>
-      <p className="mt-1.5 min-h-[2.75rem] text-sm leading-snug text-muted-foreground">{p.bestFor}</p>
-      <div className="mt-6 border-t border-border pt-6">
-        <Price p={p} />
+      <ul aria-label="What it covers" className="grid grid-cols-3 gap-2">
+        {covered.map(({ key, label, icon: Icon }) => {
+          const on = p.covers[key];
+          return (
+            <li
+              key={key}
+              className={cn(
+                "flex flex-col items-center gap-1.5 rounded-[12px] border px-1 py-3 text-xs",
+                on ? "border-primary/30 bg-primary/10 font-medium text-primary" : "border-dashed border-border text-subtle"
+              )}
+            >
+              <Icon className="size-5" strokeWidth={1.5} aria-hidden />
+              {label}
+              {!on && <span className="sr-only"> not included</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <h4 className="mt-6 font-heading text-xl leading-snug font-medium text-foreground">{p.name}</h4>
+      <p className="mt-1.5 text-sm leading-snug text-muted-foreground lg:min-h-[3.75rem]">{p.bestFor}</p>
+      <div className="mt-5 border-t border-border pt-5 font-heading text-foreground">
+        {p.price === null ? (
+          <p className="text-2xl font-medium">Fixed quote</p>
+        ) : (
+          <p>
+            <span className="text-sm text-subtle">From </span>
+            <span className="text-3xl font-medium tabular-nums">${p.price.toLocaleString("en-US")}</span>
+          </p>
+        )}
+        <p className="mt-1 text-sm text-subtle">{p.billing}</p>
       </div>
-      <ul className="mt-6 flex flex-col gap-2.5 text-sm text-foreground/90">
+      <ul className="mt-5 flex flex-col gap-2.5 text-sm text-foreground/90">
         {p.includes.map((x) => (
           <li key={x} className="flex gap-2.5">
             <Check className="mt-0.5 size-4 flex-none text-positive" strokeWidth={2} />
@@ -512,9 +521,10 @@ function PackageCard({ p }: { p: Package }) {
           </li>
         ))}
       </ul>
-      <div className="mt-auto pt-8">
-        <a
-          href="#quote"
+      {p.example && <p className="mt-5 text-[13px] text-subtle">Done for: {p.example}</p>}
+      <div className="mt-auto pt-7">
+        <PlanLink
+          need={p.name}
           className={cn(
             "inline-flex h-11 w-full items-center justify-center rounded-[10px] text-sm font-medium transition-colors",
             p.recommended
@@ -522,52 +532,58 @@ function PackageCard({ p }: { p: Package }) {
               : "border border-border bg-secondary text-foreground hover:bg-foreground/[0.06]"
           )}
         >
-          Get a quote
-        </a>
+          Get a quote<span className="sr-only"> for {p.name}</span>
+        </PlanLink>
       </div>
     </li>
   );
 }
 
-function MonthlyPlan({ p, cta, highlight }: { p: Package; cta: string; highlight?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "mt-5 flex flex-col gap-6 rounded-[20px] border bg-card p-7 md:flex-row md:items-center md:justify-between",
-        highlight ? "border-primary/40" : "border-border"
-      )}
-    >
-      <div className="max-w-[36rem]">
-        <h3 className="font-heading text-xl font-medium text-foreground">{p.name}</h3>
-        <p className="mt-1.5 text-sm text-muted-foreground">{p.bestFor}</p>
-        <p className="mt-3 text-sm text-foreground/90">{p.includes.join(" · ")}</p>
-      </div>
-      <div className="flex flex-col items-start gap-4 md:max-w-[17rem] md:items-end md:text-right">
-        <Price p={p} />
-        <a href="#quote" className={cn(secondary, "h-11 text-sm")}>
-          {cta}
-        </a>
-      </div>
-    </div>
-  );
-}
-
 function Pricing() {
+  const groups = [
+    { title: "Just one service", plans: singlePlans },
+    { title: "Services together", plans: comboPlans },
+  ];
   return (
     <Section id="pricing" label="Pricing">
-      <SectionHeading icon={Tag} label="Pricing" title="Websites as a project, marketing by the month" description="Pick a website package, add social media and ads, or take just one. You get the exact price in writing before any work starts." />
-      <ul className="grid gap-5 lg:grid-cols-3">
-        {packages.map((p) => (
-          <PackageCard key={p.name} p={p} />
-        ))}
-      </ul>
-      <MonthlyPlan p={growthPlan} cta="Ask about ads and social" highlight />
-      <MonthlyPlan p={carePlan} cta="Ask about care" />
+      <SectionHeading icon={Tag} label="Pricing" title="Take one service or all three" description="Pick the option closest to what you need. You get the exact price in writing before any work starts. Ad budget is separate and goes to Meta." />
+      {groups.map((g, i) => (
+        <div key={g.title} className={cn(i > 0 && "mt-14")}>
+          <h3 className="mb-6 font-heading text-2xl font-medium text-foreground">{g.title}</h3>
+          <ul className="grid gap-5 lg:grid-cols-3">
+            {g.plans.map((p) => (
+              <PlanCard key={p.name} p={p} />
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div className="mt-14 rounded-[20px] border border-border bg-card p-7">
+        <h3 className="font-heading text-xl font-medium text-foreground">Which website do you need?</h3>
+        <p className="mt-1.5 text-sm text-muted-foreground">Any option with a website comes in one of these sizes.</p>
+        <dl className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-3">
+          {websiteSizes.map((w) => (
+            <div key={w.name}>
+              <dt className="font-heading text-lg font-medium text-foreground">{w.name}</dt>
+              <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{w.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="mt-5 flex flex-col gap-5 rounded-[20px] border border-border bg-card p-7 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-[40rem]">
+          <h3 className="font-heading text-xl font-medium text-foreground">{carePlan.name}</h3>
+          <p className="mt-1.5 text-sm text-muted-foreground">{carePlan.bestFor}</p>
+          <p className="mt-3 text-sm text-foreground/90">{carePlan.includes.join(" · ")}</p>
+        </div>
+        <PlanLink need={carePlan.name} className={cn(secondary, "h-11 flex-none text-sm")}>
+          Ask about care
+        </PlanLink>
+      </div>
       <p className="mt-8 text-center text-muted-foreground">
-        Need something different?{" "}
-        <a href="#quote" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
-          Tell me what you need and I&apos;ll quote it
-        </a>
+        Not sure which one fits?{" "}
+        <PlanLink need="Not sure yet" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+          Tell me about your business and I&apos;ll suggest one
+        </PlanLink>
         .
       </p>
     </Section>
