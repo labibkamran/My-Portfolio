@@ -47,7 +47,7 @@ export async function llmsSummary() {
 ## Work
 ${work}
 
-## Websites for businesses\nLabib also builds websites for small and medium businesses: business websites, booking sites, online stores, lead-generation pages, redesigns and monthly care. Fixed quotes; details and pricing at ${site.url}/websites, enquiries to ${businessEmail}.\n\n## Client websites
+## Websites, social media and Meta ads for businesses\nLabib also handles the full online presence of small and medium businesses: websites (business sites, booking sites, online stores, lead-generation pages, redesigns, monthly care), Instagram and other social media, and Meta ads on Facebook and Instagram. He built the websites and ran Meta ads for New Galaxy Furniture and Soho Interior (Pakistan) and Bridgewater Estates (Dubai), whose sales grew, and also handled Bridgewater's Instagram. Fixed quotes; details and pricing at ${site.url}/websites, enquiries to ${businessEmail}.\n\n## Clients
 ${clients}
 
 ## Experience

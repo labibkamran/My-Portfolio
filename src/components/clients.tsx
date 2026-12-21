@@ -1,6 +1,6 @@
 /*
-  Clients on the home page: three live client sites in one row (homeClients
-  in data.ts: Fix Cheetah, Bridgewater, PlutoSec); /websites shows the full
+  Clients on the home page: three client sites in one row (homeClients in
+  data.ts: New Galaxy Furniture, Bridgewater, Fix Cheetah); /websites shows the full
   set. Each card is a browser window (title bar with the domain, then a
   homepage screenshot from public/clients/) above the business name, a kind
   chip, one line on what the site does, and where the client is; the whole
@@ -81,8 +81,8 @@ export function Clients() {
       <SectionHeading
         icon={Globe}
         label="Clients"
-        title="Websites I've built for clients"
-        description="Live sites I built and shipped for businesses in Canada, the US and Dubai."
+        title="Websites, social media and ads for clients"
+        description="I build the site, then help bring people to it. Clients in Pakistan, Dubai, Canada and the US."
       />
       <ul className="grid gap-5 md:grid-cols-3">
         {homeClients.map((c) => (
@@ -94,11 +94,11 @@ export function Clients() {
         className="group mt-8 flex flex-col gap-4 rounded-[20px] border border-primary/30 bg-primary/[0.06] px-6 py-5 transition-colors hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between"
       >
         <span>
-          <span className="block font-heading text-lg font-medium text-foreground">Need a website for your business?</span>
-          <span className="mt-1 block text-sm text-muted-foreground">Services, pricing and how it works, on one page.</span>
+          <span className="block font-heading text-lg font-medium text-foreground">Want more customers online?</span>
+          <span className="mt-1 block text-sm text-muted-foreground">Website, Instagram and Meta ads, handled by one person.</span>
         </span>
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-          See website packages
+          See what I handle
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
         </span>
       </Link>

@@ -2,7 +2,7 @@
 
 /*
   Quote brief for /websites. Works with no server: the visitor fills in
-  name, business and current site (optional), what they need and a message,
+  name, business and its links (optional), what they need and a message,
   then either "Send on WhatsApp" (opens a chat with the brief already typed,
   noting the ?ref= source if any) or "Email it instead" (opens their email
   app with the brief addressed to businessEmail). Nothing is stored on the
@@ -62,7 +62,7 @@ export function QuoteForm() {
   function viaEmail() {
     const b = brief();
     if (!b) return;
-    const subject = `Website quote: ${b.need}`;
+    const subject = `Quote request: ${b.need}`;
     window.location.href = `mailto:${businessEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(b.text)}`;
     track("quote_email", { need: b.need });
     setSent("email");
@@ -97,7 +97,7 @@ export function QuoteForm() {
       </div>
       <div>
         <Label htmlFor="q-business" optional>
-          Business name and current website
+          Business name, website or Instagram
         </Label>
         <input id="q-business" name="business" maxLength={200} autoComplete="organization" className={field} />
       </div>
