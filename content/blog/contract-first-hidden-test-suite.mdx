@@ -1,0 +1,139 @@
+---
+title: "Contract First: How I Won a Hackathon Graded by a Hidden Test Suite"
+description: "At NaSCon '26 a script graded every backend against a binding API contract, character by character. My first commit was the error format, validation order and signing."
+date: 2026-12-31
+category: Backend
+tags: [api-design, hackathon, error-handling, validation, hmac, idempotency, system-design, nodejs, backend]
+cover: /blog/contract-first-hidden-test-suite/cover.webp
+coverAlt: "A binding API contract sits under every endpoint: one error format, one validation order (400, then 404, then 409) and one signing function, checked by a hidden test suite"
+---
+
+The App Dev competition at NaSCon '26 had more than 70 teams and three rounds. 42 teams got through round one, 8 reached the final, and I took first place, building alone.
+
+The grading looked almost entirely at the backend. Each build day came with a binding API contract and a few hours to build against it. A script then ran hidden test cases against the backend and compared every status code, error code, field name and HMAC signature character by character. One wrong key failed the whole case, however good the rest of the response was.
+
+This post is for a developer about to build against a strict API spec, whether that's a graded competition, a client integration or a partner API you don't control. It covers what I built before any feature, and why each piece mattered. The code is from ArenaOS, the platform I built there, and it's [public on GitHub](https://github.com/labibkamran/ArenaOS).
+
+## What a hidden test suite actually checks
+
+A hidden test suite is a very literal client. It sends a request, reads the response and compares it to an expected one. It doesn't care that your app works in the browser, and it can't give partial credit for a response that's almost right.
+
+That changes where the risk is. In a normal project, the hard parts are the features. Against a strict contract, most failures come from small things repeated across every endpoint: an error body with `msg` instead of `message`, a 404 where the spec says 400, a signature computed over keys in the wrong order. If each endpoint handles these on its own, every endpoint gets its own chance to get them wrong.
+
+So my first commit in the repo has no features in it. Its message is "base stack with health, reset seed, error contract and HMAC signing". Everything after it was built on top of those pieces.
+
+## Commit one: one error format, rendered in one place
+
+The contract defined one shape for every non-2xx response: an `error` object with a `code`, a `message` and a `details` object. I wrote one error class and one Express middleware that renders every error. No handler builds an error body itself.
+
+```ts
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public details: Record<string, unknown> = {},
+  ) {
+    super(message);
+  }
+}
+
+export function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  const parserError = error as { type?: string };
+  let apiError: ApiError;
+  if (error instanceof ApiError) apiError = error;
+  else if (parserError.type === "entity.too.large") apiError = new ApiError(413, "PAYLOAD_TOO_LARGE", "Request body exceeds 1 MB.");
+  else if (parserError.type === "entity.parse.failed") apiError = validationError([], "Malformed JSON body.");
+  else apiError = new ApiError(500, "INTERNAL_ERROR", "Unexpected server error.");
+  res.status(apiError.status).json({
+    error: { code: apiError.code, message: apiError.message, details: apiError.details },
+  });
+}
+```
+
+The last two branches matter more than they look. Express's JSON parser throws its own errors for a body that's too large or isn't valid JSON, and by default Express answers them with its own HTML error page. Here they're mapped into the contract's format too, so even a request that never reaches a route gets a response the grader can parse.
+
+## Validation order is part of the contract
+
+Most requests can fail for more than one reason. A transfer request might have a missing field, name a player who doesn't exist and fall outside the transfer window, all at once. The contract said which error wins: 400 first, then 404, then 409. A test that sends a request with two problems is checking that you report the right one.
+
+<Figure
+  src="/blog/contract-first-hidden-test-suite/precedence.webp"
+  alt="A request passes three gates in order: schema validation returns 400 VALIDATION_ERROR with the failing fields, existence checks return 404 such as PLAYER_NOT_FOUND, and business rules return 409 such as TRANSFER_WINDOW_CLOSED; only a request that passes all three is applied"
+  width="1344"
+  height="756"
+  caption="The first gate that fails decides the response, so the order of the gates is part of the contract."
+/>
+
+In ArenaOS that order lives in the structure of the code, so nobody has to remember it per endpoint:
+
+1. A zod schema validates the request body. Any failure becomes `400 VALIDATION_ERROR`, with the failing field names in `details.fields`.
+2. The service checks that every entity the request names exists. A missing one is a 404 with a specific code.
+3. Only then do business rules run, each as a 409 with its own code.
+
+The roster transfer rules show the third step. After the 404 checks for the player and both squads, the 409 checks run in the exact order the contract listed them: cross-tenant transfer, player not in the source squad, transfer window closed, player on loan, destination squad full, minimum players per position. Each one is a plain `if` that throws an `ApiError`, in that order, in one function, so the function reads in the same order as the contract's list.
+
+A few endpoints broke the global order on purpose, and I wrote down why. A guest token that tries to write anything has to get `403 GUEST_WRITE_FORBIDDEN`, even if its body is junk. So the guest check runs as middleware before Express parses the body:
+
+```ts
+app.use(rejectGuestWrites);
+app.use(express.json({ limit: "1mb" }));
+```
+
+If those two lines were swapped, a guest sending broken JSON would get a 400 and fail the test. Co-stream sessions and cart merges had their own rule order in the contract, so they follow that one instead.
+
+## Signatures: get the bytes right before anything uses them
+
+Some responses had to carry an HMAC-SHA256 signature over the record's id, a pipe character and the record as canonical JSON. A signature is the least forgiving check in the suite. If one byte of the input differs from what the grader computed, the whole hex string is different, and there's no way to see why from the outside.
+
+The contract came with reference test vectors: a salt, an input and the exact signature it should produce. I wrote the signing function first and pinned it to those vectors in a unit test before any endpoint used it.
+
+<Figure
+  src="/blog/contract-first-hidden-test-suite/signing.webp"
+  alt="The record id evt-1 and the payload with team_id and event_type are joined as evt-1 pipe canonical JSON with keys sorted, signed with HMAC-SHA256 and the salt, and the hex output is compared with the published test vector before any endpoint uses the function"
+  width="1344"
+  height="756"
+  caption="The signing function was tested against the published vectors before any endpoint called it."
+/>
+
+```ts
+it("matches Appendix A test vector 1", () => {
+  const payload = { team_id: "t1", event_type: "goal" };
+  expect(canonicalJson(payload)).toBe('{"event_type":"goal","team_id":"t1"}');
+  expect(signRecord("evt-1", payload, "demo-salt")).toBe(
+    "972a8b558690b19121cc5bea84978f85e8eb15a3735018db36616bab1d7ec501",
+  );
+});
+```
+
+Canonical JSON is where signatures usually break. `JSON.stringify` keeps keys in insertion order, so two objects with the same data can produce different strings. The ArenaOS version sorts keys by code point at every level, keeps arrays in their original order, drops `undefined` values and leaves non-ASCII text unescaped. The tests cover nested keys, arrays and non-ASCII text, because each of them is a way to produce a different byte.
+
+When the second build day added a separate salt for live features, that was one new function reusing the same signer with a different key, pinned to that day's vectors in the same test file.
+
+## Retries are part of the contract too
+
+A test suite that sends the same request twice is checking what a real client does on a flaky network. The contract expected a repeated client id to return the original response without creating a second record.
+
+In ArenaOS every request that a client can retry carries an id the database enforces: primary keys on `event_id`, `order_id`, `request_id` and `(device_id, action_id)`. Checkout stores the original response with the order. A replay with the same body gets that stored response back. A replay with the same `order_id` and a different body gets `409 DUPLICATE_ORDER_ID`, because that's a client bug, and silently returning the old order would hide it.
+
+The same habit carried the concurrency test, where 20 buyers race for the last unit of stock. That one ended with one `201`, nineteen `409`s and stock at zero, and I wrote it up separately in [Prevent Overselling in PostgreSQL Without SELECT FOR UPDATE](/blog/prevent-overselling-postgresql).
+
+## Write down every guess
+
+No spec covers everything. When two parts of the contract disagreed, or a case wasn't covered, I picked one reading and wrote it down where a reviewer would see it. For example, the moderation endpoint's `flagged_count` includes flood messages that were dropped, and the chat flood rules of that endpoint take precedence over the general moderation requirement.
+
+ArenaOS has a `TRACEABILITY.md` that maps every requirement to its source files, its automated tests and a status of done, partial or not done, with the gaps listed. Its rule is strict: a requirement counts as done only when passing tests cover it. That makes it the fastest way for anyone, including me under a deadline, to see what the system actually does.
+
+## What I'd do again on day one
+
+If you're about to build against a contract someone else will check:
+
+1. Build the error format and the error renderer first, including errors your framework throws before your code runs.
+2. Put the validation order into the structure of the code. Schema, then existence, then business rules, so the order can't drift per endpoint.
+3. Pin anything byte-exact to the published vectors in a unit test before an endpoint depends on it.
+4. Give every retryable request an id the database enforces, and decide what a replay with a different body returns.
+5. Keep a file that maps each requirement to a test, and list your guesses in it.
+
+None of this is visible in the app. That's why it's easy to skip when the clock is running and the screens look unfinished. But it's the part a strict grader checks first, and it's what paid off for me.
+
+The full code, the architecture decisions and the test reports are in the [ArenaOS repository](https://github.com/labibkamran/ArenaOS).
